@@ -1,7 +1,7 @@
 {
   "slug": "rediscover-2026",
   "name": "(Re)Discover KTEQ",
-  "heroImage": "https://radonjaws.github.io/kteq-web55/img/img01.png",
+  "heroImage": "/img/img01.png",
   "campaignStart": "2026-03-01T00:00:00-06:00",
   "campaignEnd": "2026-12-31T23:59:00-06:00",
   "countdownTarget": "",
