@@ -23,15 +23,21 @@ All content lives in `content/*.json`. The Vue admin panel at `/#/admin` reads a
 ### Persistent audio player
 The player lives in `App.vue` outside `<RouterView>` so the audio stream survives navigation. The `Audio` element is a singleton managed by the `player` Pinia store — never re-instantiated.
 
-### Stream sources
-`content/settings.json` holds two streams and a manual switch:
+### Stream and now playing
+Everything the player needs comes from Aiir, which the station already pays for. KTEQ runs no server, Worker, or proxy for the website.
 
-- `streams.aiir` — Aiir Streaming (hosted Icecast), `https://stream.aiir.com/0gmznstk33kuv`. The normal source. Always store this base address; Aiir redirects it to a tokenized address that expires within minutes.
-- `streams.local` — the station's own Icecast via the Cloudflare Worker (`https://kteq-proxy.kteq.workers.dev`). Backup only.
-- `streamSource` — `"aiir"` or `"local"`, switched by hand in Admin → Settings.
-- `metadataUrl` — the Worker's `/metadata` route. The player calls it with `?source=aiir|local` so titles come from the same stream the listener hears.
+- **Audio:** `streamUrl` in `content/settings.json`, `https://stream.aiir.com/0gmznstk33kuv` (Aiir Streaming). PlayoutONE's Audio Engine sends audio to Aiir from Bus O on the server machine and Bus P on the studio machine, so switching playout machines doesn't change this address. Always store this short address; it redirects to a longer one that stops working after about a minute.
+- **Now playing:** `src/stores/nowPlaying.ts` opens a live connection to `wss://metadata.aiir.net/now-playing` and subscribes to `aiirStationId` (KTEQ is `6985`). Each message has the current song, its cover art, an Apple Music link, and the last five songs. PlayoutONE Monitor's "Aiir CMS" output is what feeds it.
 
-There is deliberately no automatic failover: the two streams run at different delays. `activeStream()` in `src/stores/player.ts` is the single place that picks the URL. The Worker source is in `worker/` and deploys separately through Cloudflare, not with the site.
+`src/stores/player.ts` owns the audio only. If the stream drops, it retries the same address for about a minute, then shows an error. It never switches to a different stream.
+
+**The now-playing connection is undocumented.** It's the one Aiir's own player uses. If song titles disappear from the site while the audio still works:
+1. Open `https://player.aiir.com/kteq-fm/`. If titles are missing there too, the problem is at the station: check the Aiir CMS output in Monitor.
+2. If Aiir's player shows titles and the site doesn't, Aiir changed the connection. Open the browser's developer tools on Aiir's player, look under Network → WS for the new address and message format, and update `nowPlaying.ts`.
+
+Until it's fixed, the site shows the scheduled show name, and playback isn't affected.
+
+**Wrong cover art or song details** are fixed in Aiir's Music Data app, not in this repo.
 
 ### Campaign phase system
 A `campaignPhase` value in `content/settings.json` drives conditional rendering across the site. "(Re)Discover KTEQ" is the internal campaign name; the public-facing messaging differs per phase:
@@ -42,8 +48,8 @@ A `campaignPhase` value in `content/settings.json` drives conditional rendering 
 
 The CTA system supports three action types: `'play'` (starts the stream), `'mailto'` (opens email), and route-based links. See `src/composables/useCampaignPhase.ts` for the full implementation, documentation, and the bot-proofed mailto assembly.
 
-### No Aiir API integration yet
-The station uses Aiir/PlayoutONE Pro for automation and scheduling, but the website currently does NOT connect to Aiir's APIs. Schedule and show data is maintained manually in JSON. This may change in the future when the Aiir Platform CMS subscription question is resolved. The "now on air" display is schedule-based (looks up current show from schedule.json by day/time).
+### Schedule data is manual
+Song info comes from Aiir (see above), but the program schedule does not. Schedule and show data is maintained manually in JSON. This may change in the future when the Aiir Platform CMS subscription question is resolved. The "now on air" display is schedule-based (looks up current show from schedule.json by day/time).
 
 ### GitHub target
 Repository: `KTEQFM/kteq-webapp` on github.com, in the university's GitHub Enterprise account (SSO). The `useGitHub` composable at `src/composables/useGitHub.ts` has `OWNER` and `REPO` constants. The previous version of the site is `radonjaws/kteq-web55`, which serves kteq.org until the custom domain moves here.
@@ -167,7 +173,6 @@ Some pages have components inline that should be extracted:
 - Blog post card → `components/blog/PostCard.vue`
 
 ### Someday / Maybe
-- Icecast metadata proxy for live track info (requires Cloudflare Worker update)
 - Image upload in admin panel (GitHub API base64 commit for small images)
 - Search functionality across shows/posts/timeline
 - RSS feed for blog posts

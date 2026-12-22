@@ -4,6 +4,7 @@ import SiteFooter from '@/components/common/SiteFooter.vue'
 import AudioPlayer from '@/components/player/AudioPlayer.vue'
 import AnnouncementBanner from '@/components/common/AnnouncementBanner.vue'
 import { useContentStore } from '@/stores/content'
+import { useNowPlayingStore } from '@/stores/nowPlaying'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -11,6 +12,10 @@ const content = useContentStore()
 const route = useRoute()
 
 const isAdmin = computed(() => route.path.startsWith('/admin'))
+
+// Song titles and artwork for the player bar and Listen page
+useNowPlayingStore().start()
+
 const showBanner = computed(() => !!content.settings.bannerText && !isAdmin.value)
 </script>
 

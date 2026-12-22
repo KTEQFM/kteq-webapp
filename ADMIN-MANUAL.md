@@ -222,22 +222,21 @@ Settings are managed by the programming director or station advisor. Most studen
 
 | Setting | What it does |
 |---------|-------------|
-| **Active stream** | Which stream the player uses: Aiir Streaming (normal) or the station server (backup). See **Switching the stream** below |
-| **Stream URLs** | The addresses for both streams and for now-playing info. Don't change unless a stream moves |
+| **Stream address** | Where the player connects. Don't change it unless the stream moves |
+| **Aiir station number** | Tells the site whose song titles and cover art to show. KTEQ is 6985 |
 | **Banner Text** | Shows an announcement across the top of every page. Empty = hidden |
 | **Donate URL** | Where the Donate button links (CARA page) |
 | **Social Links** | Facebook, Instagram, TuneIn URLs |
 
-#### Switching the stream
+#### Switching playout machines
 
-The site plays one stream at a time. Normally that's Aiir Streaming. The station server stream is a backup for when Aiir is down.
+The website doesn't need any change when the station moves between the server and studio machines.
 
-1. Confirm Aiir is the problem: open `https://stream.aiir.com/0gmznstk33kuv` in a new browser tab. If it doesn't play, Aiir is down. If it plays, the problem is elsewhere and switching won't help.
-2. Go to **Admin → Settings → Stream**, select **Station server**, and click **Save**.
-3. Wait about a minute for the site to update, then reload kteq.org and press play to check it.
-4. When the Aiir address plays again, select **Aiir Streaming** and save.
+1. In Audio Engine on the machine going down, turn off its Aiir stream (Bus O on the server machine, Bus P on the studio machine).
+2. Turn on the Aiir stream on the machine taking over.
+3. In Monitor on that machine, check that the **Aiir CMS** output is on, or song titles will stop.
 
-Listeners who are already playing stay on the old stream until they press play again. The two streams run a few seconds apart, which is why the site never switches on its own. The station server stream only works while the station's Icecast server is running.
+Listeners hear a gap while the player reconnects. It keeps trying for about a minute; after that they need to press play again.
 
 **Menu settings** (via the Menu editor):
 
@@ -480,12 +479,8 @@ Each day contains an array of time slots:
 ```json
 {
   "activeCampaign": "rediscover-2026",
-  "streamSource": "aiir",
-  "streams": {
-    "aiir": "https://stream.aiir.com/0gmznstk33kuv",
-    "local": "https://kteq-proxy.kteq.workers.dev"
-  },
-  "metadataUrl": "https://kteq-proxy.kteq.workers.dev/metadata",
+  "streamUrl": "https://stream.aiir.com/0gmznstk33kuv",
+  "aiirStationId": "6985",
   "stationName": "KTEQ-FM 91.3",
   "bannerText": "",
   "bannerUrl": "",
@@ -503,10 +498,8 @@ Each day contains an array of time slots:
 }
 ```
 
-- `streamSource`: `"aiir"` (normal) or `"local"` (station server backup). Set from Admin → Settings
-- `streams.aiir`: the base Aiir address. Never paste the longer address it redirects to; it expires within minutes
-- `streams.local`: the Cloudflare Worker address for the station's Icecast server. Must be `https://`
-- `metadataUrl`: the Worker's `/metadata` address. The player adds the active source to it, so titles match the stream being played
+- `streamUrl`: the station's Aiir Streaming address. Must start with `https://`. Never paste the longer address it redirects to; it stops working after about a minute
+- `aiirStationId`: KTEQ's station number in Aiir, `6985`. Song titles and cover art come from it. Empty string = no song info
 - `activeCampaign`: slug of the active campaign file in `content/campaigns/`. Changing this switches everything the campaign controls (phase, hero, countdown)
 - `logoUrl`: path starting with `/images/brand/`. Empty string = "K" text fallback
 - `navLinks`: set any value to `false` to hide that link sitewide (useful during maintenance)
@@ -844,9 +837,19 @@ Two `\n\n` = paragraph break. One `\n` = line break.
 ### The player says "Stream unavailable"
 
 - The stream is probably down, not the website
-- Check which stream is active in **Admin → Settings → Stream**, then open that stream's address in a new tab to see whether it plays
-- If Aiir is down, switch to the station server (see **Switching the stream** in Section 3)
-- Contact the station advisor if the active stream plays in a tab but not on the site
+- Open `https://stream.aiir.com/0gmznstk33kuv` in a new browser tab
+- **It doesn't play:** check that Audio Engine is running and streaming on the playout machine (Bus O on the server machine, Bus P on the studio machine). If it is, contact Aiir support
+- **It plays in the tab but not on the site:** check that the same address is in **Admin → Settings → Stream**
+
+### Song titles are missing, but the audio plays
+
+- Open `https://player.aiir.com/kteq-fm/`
+- **Titles are missing there too:** in PlayoutONE Monitor on the playout machine, check that the **Aiir CMS** output is on (Station Settings → Metadata Outputs)
+- **Titles show there but not on the site:** Aiir changed how it sends them. This needs a small code fix, described under "Stream and now playing" in `CLAUDE.md`. Until then the site shows the scheduled show name
+
+### A song shows the wrong cover art
+
+Aiir picks the cover by matching the artist and title, and sometimes picks the wrong album. Sign in to Aiir, open **Music Data**, find the track, and choose the right artwork. The correction applies every time that song plays.
 
 ### Admin panel won't let me sign in
 

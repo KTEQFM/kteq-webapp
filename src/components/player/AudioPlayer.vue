@@ -1,8 +1,13 @@
 <script setup lang="ts">
+import TrackArt from './TrackArt.vue'
 import { usePlayerStore } from '@/stores/player'
+import { useNowPlayingStore } from '@/stores/nowPlaying'
+import { useContentStore } from '@/stores/content'
 import { useNowOnAir } from '@/composables/useNowOnAir'
 
 const player = usePlayerStore()
+const nowPlaying = useNowPlayingStore()
+const content = useContentStore()
 const { currentShow } = useNowOnAir()
 </script>
 
@@ -17,7 +22,7 @@ const { currentShow } = useNowOnAir()
         :class="player.isPlaying
           ? 'bg-kteq-yellow/15 text-kteq-yellow ring-1 ring-kteq-yellow/30 hover:bg-kteq-yellow/25'
           : 'bg-kteq-yellow text-kteq-black hover:bg-kteq-yellow-bright'"
-        :aria-label="player.isPlaying ? 'Stop listening' : 'Start listening'"
+        :aria-label="player.isPlaying || player.isLoading ? 'Stop listening' : 'Start listening'"
       >
         <!-- Loading spinner -->
         <svg v-if="player.isLoading" aria-hidden="true" class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -34,45 +39,23 @@ const { currentShow } = useNowOnAir()
         </svg>
       </button>
 
-      <!-- Now On Air Info -->
-      <div class="flex min-w-0 flex-1 flex-col justify-center" aria-live="polite" aria-atomic="true">
-        <div class="flex items-center gap-2">
-          <span v-if="player.isPlaying" class="on-air-dot flex-shrink-0" aria-hidden="true" />
-          <span class="truncate font-display text-sm font-medium text-kteq-white">
-            <template v-if="player.hasError">
-              {{ player.errorMessage }}
-            </template>
-            <!-- Live track metadata from Icecast -->
-            <template v-else-if="player.isPlaying && player.nowPlaying.song">
-              {{ player.nowPlaying.song }}
-            </template>
-            <template v-else-if="currentShow?.show">
-              {{ currentShow.show.name }}
-            </template>
-            <template v-else>
-              KTEQ-FM 91.3
-            </template>
+      <!-- Song (or scheduled show). Links to the Listen page. -->
+      <RouterLink to="/listen" class="group flex min-w-0 flex-1 items-center gap-3">
+        <TrackArt :src="nowPlaying.track?.artwork" class="w-12 flex-shrink-0 rounded" />
+        <span class="flex min-w-0 flex-col justify-center" aria-live="polite" aria-atomic="true">
+          <span class="flex items-center gap-2">
+            <span v-if="player.isPlaying" class="on-air-dot flex-shrink-0" aria-hidden="true" />
+            <span class="truncate font-display text-sm font-medium text-kteq-white transition-colors group-hover:text-kteq-yellow">
+              {{ player.hasError
+                ? player.errorMessage
+                : nowPlaying.track?.title ?? currentShow?.show.name ?? content.settings.stationName }}
+            </span>
           </span>
-        </div>
-        <div class="truncate text-xs text-kteq-muted">
-          <template v-if="player.isLoading">
-            Connecting...
-          </template>
-          <!-- Show artist when we have live metadata -->
-          <template v-else-if="player.isPlaying && player.nowPlaying.artist">
-            {{ player.nowPlaying.artist }}
-          </template>
-          <template v-else-if="player.isPlaying">
-            Listening live · {{ currentShow?.show?.name ?? 'KTEQ-FM 91.3' }}
-          </template>
-          <template v-else-if="currentShow?.slot">
-            {{ currentShow.slot.startTime }}–{{ currentShow.slot.endTime === '00:00' ? 'Midnight' : currentShow.slot.endTime }}
-          </template>
-          <template v-else>
-            Black Hills Alternative Radio
-          </template>
-        </div>
-      </div>
+          <span class="truncate text-xs text-kteq-muted">
+            {{ player.hasError ? 'Press play to try again' : player.isLoading ? 'Connecting…' : nowPlaying.track?.artist || content.settings.stationTagline }}
+          </span>
+        </span>
+      </RouterLink>
 
       <!-- Volume Slider (desktop) -->
       <div class="hidden items-center gap-2 sm:flex">
