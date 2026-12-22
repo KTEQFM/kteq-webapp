@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-03-30T22:33:25.798Z",
+  "lastUpdated": "2026-12-22T22:57:55.883Z",
   "shows": [
     {
       "slug": "solid-gold",
@@ -12,18 +12,6 @@
       "genre": "Alternative",
       "isActive": true,
       "isAutomation": true,
-      "socialLinks": {}
-    },
-    {
-      "slug": "placeholder-show",
-      "name": "Live on KTEQ",
-      "tagline": "Student-hosted freeform radio",
-      "description": "Live DJ shows will return Fall 2026 when the refurbished studio reopens, but some DJs will be contributing to voice tracked segments later this spring and summer. Stay tuned for more information. ",
-      "djSlugs": [],
-      "image": "",
-      "genre": "Freeform",
-      "isActive": true,
-      "isAutomation": false,
       "socialLinks": {}
     },
     {
