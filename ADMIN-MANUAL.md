@@ -581,7 +581,7 @@ Each day contains an array of time slots:
 Key fields:
 - `slug`: must match the filename stem (e.g., `rediscover-2026.json` → `"slug": "rediscover-2026"`)
 - `ctaPrimaryAction`: `"play"` (starts stream), `"mailto"` (opens station email), `"route"` (navigates to a site page)
-- `ctaPrimaryRoute`: used when action is `"route"` — a site path like `"/listen"` or `"/history"`
+- `ctaPrimaryRoute`: used when action is `"route"` — a site path like `"/listen"` or `"/history"`. `"/listen"` opens the home page with the now-playing drawer up
 - `scheduleType`: `"manual"`, `"dated"`, or `"rotator"` — ignored when `phases` is empty
 - `phases[].ctaPrimaryText` / `phases[].ctaSecondaryText`: note the `Text` suffix when inside a phase object (different from root-level `ctaPrimary`/`ctaSecondary`)
 - `phases[].phaseEnd`: ISO 8601 timestamp; only meaningful in `"dated"` mode

@@ -2,6 +2,7 @@
 import CampaignHero from '@/components/campaign/CampaignHero.vue'
 import { useContentStore } from '@/stores/content'
 import { useNowOnAir } from '@/composables/useNowOnAir'
+import { formatTime } from '@/utils/formatTime'
 
 const content = useContentStore()
 const { currentShow } = useNowOnAir()
@@ -28,8 +29,8 @@ const recentHistory = [...content.historyArticles]
 
     <!-- What's On Now -->
     <section v-if="showSchedule" class="border-b border-kteq-gray/30 bg-kteq-black">
-      <div class="mx-auto max-w-6xl px-4 py-12">
-        <div class="flex items-center gap-3 mb-6">
+      <div class="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+        <div class="flex items-center gap-3 mb-4">
           <span class="on-air-dot" />
           <h2 class="font-display text-xs font-semibold uppercase tracking-widest text-kteq-muted">
             On Air Now
@@ -47,7 +48,7 @@ const recentHistory = [...content.historyArticles]
               {{ currentShow.show.tagline }}
             </p>
             <p class="mt-2 font-mono text-xs text-kteq-muted">
-              {{ currentShow.slot.startTime }}–{{ currentShow.slot.endTime === '00:00' ? 'Midnight' : currentShow.slot.endTime }}
+              {{ formatTime(currentShow.slot.startTime) }}–{{ formatTime(currentShow.slot.endTime) }}
               <span v-if="currentShow.slot.isAutomation" class="ml-2 rounded bg-kteq-gray px-2 py-0.5 text-[10px] uppercase tracking-wider">Automation</span>
             </p>
           </RouterLink>
@@ -60,8 +61,8 @@ const recentHistory = [...content.historyArticles]
 
     <!-- Recent From the Timeline -->
     <section v-if="showHistory && recentHistory.length" class="border-b border-kteq-gray/30 bg-kteq-void">
-      <div class="mx-auto max-w-6xl px-4 py-12">
-        <div class="flex items-center justify-between mb-8">
+      <div class="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+        <div class="flex items-center justify-between mb-4">
           <h2 class="font-display text-xs font-semibold uppercase tracking-widest text-kteq-muted">
             From Our History
           </h2>
@@ -87,8 +88,8 @@ const recentHistory = [...content.historyArticles]
 
     <!-- Recent Blog Posts -->
     <section v-if="showBlog && recentPosts.length" class="bg-kteq-black">
-      <div class="mx-auto max-w-6xl px-4 py-12">
-        <div class="flex items-center justify-between mb-8">
+      <div class="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+        <div class="flex items-center justify-between mb-4">
           <h2 class="font-display text-xs font-semibold uppercase tracking-widest text-kteq-muted">
             Latest News
           </h2>

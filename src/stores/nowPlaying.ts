@@ -66,6 +66,7 @@ export const useNowPlayingStore = defineStore('nowPlaying', () => {
     if (!next) {
       // A station ID, a voice break, or nothing at all
       track.value = null
+      lastId = ''
       clearTimeout(staleTimer)
       return
     }

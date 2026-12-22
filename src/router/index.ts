@@ -13,9 +13,10 @@ const router = createRouter({
       component: () => import('@/pages/HomePage.vue')
     },
     {
+      // Not a page: AudioPlayer opens the now-playing drawer for visitors who
+      // arrive this way. Campaign buttons link here by default.
       path: '/listen',
-      name: 'listen',
-      component: () => import('@/pages/ListenPage.vue')
+      redirect: '/'
     },
     {
       path: '/schedule',

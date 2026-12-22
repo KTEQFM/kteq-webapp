@@ -13,7 +13,7 @@ const route = useRoute()
 
 const isAdmin = computed(() => route.path.startsWith('/admin'))
 
-// Song titles and artwork for the player bar and Listen page
+// Song titles and artwork for the player bar and its drawer
 useNowPlayingStore().start()
 
 const showBanner = computed(() => !!content.settings.bannerText && !isAdmin.value)
@@ -33,7 +33,7 @@ const showBanner = computed(() => !!content.settings.bannerText && !isAdmin.valu
     <SiteHeader v-if="!isAdmin" />
 
     <!-- Page Content -->
-    <main id="main-content" class="flex-1" :class="{ 'pb-[var(--spacing-player)]': !isAdmin }">
+    <main id="main-content" class="flex-1">
       <RouterView />
     </main>
 

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import { useContentStore } from './content'
 import { useNowPlayingStore } from './nowPlaying'
+import { DEFAULT_COVER } from '@/utils/defaultCover'
 
 // If a connected stream drops (for example while the station switches playout
 // machines), try the same address again after each of these waits, then give up.
@@ -137,7 +138,7 @@ export const usePlayerStore = defineStore('player', () => {
         title:   track?.title  || station,
         artist:  track?.artist || '',
         album:   track ? station : '',
-        artwork: track?.artwork ? [{ src: track.artwork, sizes: '600x600' }] : [],
+        artwork: [{ src: track?.artwork || new URL(DEFAULT_COVER, location.href).href }],
       })
     })
   }

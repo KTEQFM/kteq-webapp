@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { ref, watch, onUnmounted } from 'vue'
+import { useRouter, isNavigationFailure, NavigationFailureType } from 'vue-router'
 import TrackArt from './TrackArt.vue'
+import PlayerDrawer from './PlayerDrawer.vue'
 import { usePlayerStore } from '@/stores/player'
 import { useNowPlayingStore } from '@/stores/nowPlaying'
 import { useContentStore } from '@/stores/content'
@@ -9,9 +12,27 @@ const player = usePlayerStore()
 const nowPlaying = useNowPlayingStore()
 const content = useContentStore()
 const { currentShow } = useNowOnAir()
+
+const drawerOpen = ref(false)
+
+// Moving to another page closes the drawer; /listen opens it (see the router)
+const stopWatching = useRouter().afterEach((to, _from, failure) => {
+  // A page the visitor left before it finished loading
+  if (isNavigationFailure(failure, NavigationFailureType.cancelled)) return
+  drawerOpen.value = to.redirectedFrom?.path === '/listen'
+})
+onUnmounted(stopWatching)
+
+const drawerButton = ref<HTMLButtonElement | null>(null)
+
+// Closing the drawer with the keyboard shouldn't lose the visitor's place
+watch(drawerOpen, (open) => {
+  if (!open && document.activeElement?.closest('#player-drawer')) drawerButton.value?.focus()
+})
 </script>
 
 <template>
+  <div>
   <div class="fixed inset-x-0 bottom-0 z-50 border-t border-kteq-gray/50 bg-kteq-void/95 backdrop-blur-lg">
     <div class="mx-auto flex h-[var(--spacing-player)] max-w-6xl items-center gap-4 px-4">
 
@@ -39,23 +60,43 @@ const { currentShow } = useNowOnAir()
         </svg>
       </button>
 
-      <!-- Song (or scheduled show). Links to the Listen page. -->
-      <RouterLink to="/listen" class="group flex min-w-0 flex-1 items-center gap-3">
-        <TrackArt :src="nowPlaying.track?.artwork" class="w-12 flex-shrink-0 rounded" />
-        <span class="flex min-w-0 flex-col justify-center" aria-live="polite" aria-atomic="true">
-          <span class="flex items-center gap-2">
-            <span v-if="player.isPlaying" class="on-air-dot flex-shrink-0" aria-hidden="true" />
-            <span class="truncate font-display text-sm font-medium text-kteq-white transition-colors group-hover:text-kteq-yellow">
-              {{ player.hasError
-                ? player.errorMessage
-                : nowPlaying.track?.title ?? currentShow?.show.name ?? content.settings.stationName }}
+      <!-- Song (or scheduled show). Opens and closes the drawer. -->
+      <div class="min-w-0 flex-1">
+        <button
+          ref="drawerButton"
+          type="button"
+          class="group flex w-full min-w-0 items-center gap-3 text-left sm:w-auto sm:max-w-full"
+          :aria-expanded="drawerOpen"
+          aria-controls="player-drawer"
+          @click="drawerOpen = !drawerOpen"
+        >
+          <TrackArt :src="nowPlaying.track?.artwork" class="w-12 flex-shrink-0 rounded" />
+          <span class="flex min-w-0 flex-1 flex-col justify-center" aria-live="polite" aria-atomic="true">
+            <span class="flex items-center gap-2">
+              <span v-if="player.isPlaying" class="on-air-dot flex-shrink-0" aria-hidden="true" />
+              <span class="truncate font-display text-sm font-medium text-kteq-white transition-colors group-hover:text-kteq-yellow">
+                {{ player.hasError
+                  ? player.errorMessage
+                  : nowPlaying.track?.title ?? currentShow?.show.name ?? content.settings.stationName }}
+              </span>
+            </span>
+            <span class="truncate text-xs text-kteq-muted">
+              {{ player.hasError ? 'Press play to try again' : player.isLoading ? 'Connecting…' : nowPlaying.track?.artist || content.settings.stationTagline }}
             </span>
           </span>
-          <span class="truncate text-xs text-kteq-muted">
-            {{ player.hasError ? 'Press play to try again' : player.isLoading ? 'Connecting…' : nowPlaying.track?.artist || content.settings.stationTagline }}
+          <span
+            class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-kteq-gray text-kteq-light transition-colors group-hover:text-kteq-yellow sm:ml-2"
+            :title="drawerOpen ? 'Close' : 'Now playing and recent songs'"
+          >
+            <svg
+              aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              class="h-5 w-5 transition-transform duration-200 motion-reduce:transition-none"
+              :class="{ 'rotate-180': drawerOpen }"
+            ><path d="M5 12.5l5-5 5 5" /></svg>
+            <span class="sr-only">Now playing and recent songs</span>
           </span>
-        </span>
-      </RouterLink>
+        </button>
+      </div>
 
       <!-- Volume Slider (desktop) -->
       <div class="hidden items-center gap-2 sm:flex">
@@ -81,5 +122,7 @@ const { currentShow } = useNowOnAir()
         91.3 FM
       </div>
     </div>
+  </div>
+  <PlayerDrawer v-model="drawerOpen" />
   </div>
 </template>

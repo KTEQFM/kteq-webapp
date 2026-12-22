@@ -31,6 +31,8 @@ Everything the player needs comes from Aiir, which the station already pays for.
 
 `src/stores/player.ts` owns the audio only. If the stream drops, it retries the same address for about a minute, then shows an error. It never switches to a different stream.
 
+There is no Listen page. `/#/listen` opens the home page with the now-playing drawer up, so it still works as a link to share and as the default campaign button link.
+
 **The now-playing connection is undocumented.** It's the one Aiir's own player uses. If song titles disappear from the site while the audio still works:
 1. Open `https://player.aiir.com/kteq-fm/`. If titles are missing there too, the problem is at the station: check the Aiir CMS output in Monitor.
 2. If Aiir's player shows titles and the site doesn't, Aiir changed the connection. Open the browser's developer tools on Aiir's player, look under Network → WS for the new address and message format, and update `nowPlaying.ts`.
@@ -38,6 +40,8 @@ Everything the player needs comes from Aiir, which the station already pays for.
 Until it's fixed, the site shows the scheduled show name, and playback isn't affected.
 
 **Wrong cover art or song details** are fixed in Aiir's Music Data app, not in this repo.
+
+**The default cover** (station IDs, PSAs, songs with no match) lives in two places: `public/img/K55-Square.png` here, set in `src/utils/defaultCover.ts`, and Aiir under Stations → Now playing → Default cover art. Change both.
 
 ### Campaign phase system
 A `campaignPhase` value in `content/settings.json` drives conditional rendering across the site. "(Re)Discover KTEQ" is the internal campaign name; the public-facing messaging differs per phase:
@@ -110,6 +114,10 @@ src/
     useGitHub.ts         ← GitHub Contents API CRUD for admin
   components/
     player/AudioPlayer.vue      ← persistent bottom bar
+    player/PlayerDrawer.vue     ← now-playing drawer, opened from the bar
+    player/NowPlaying.vue       ← large cover art and song, inside the drawer
+    player/RecentlyPlayed.vue   ← last five songs, inside the drawer
+    player/TrackArt.vue         ← one cover image, or public/img/K55-Square.png when there isn't one
     common/SiteHeader.vue       ← nav + listen button
     common/SiteFooter.vue       ← links, FCC info, social
     common/AnnouncementBanner.vue
@@ -120,7 +128,6 @@ src/
     admin/                      ← (empty, admin editor components to be built)
   pages/
     HomePage.vue         ← campaign hero + on air now + recent content
-    ListenPage.vue       ← big play button + now on air + other listening options
     SchedulePage.vue     ← weekly grid with mobile day-tab view
     ShowsPage.vue        ← show directory
     ShowDetailPage.vue   ← individual show page
@@ -143,7 +150,6 @@ src/
 - Page transitions (Vue Router transition wrapper)
 - The schedule grid needs better visual weight for the "on air now" slot
 - Mobile responsiveness pass — especially the schedule grid and timeline
-- The listen page big play button could use more visual presence
 - Consistent spacing between sections across all pages
 
 ### Priority 2: Admin Panel Editors
