@@ -35,7 +35,9 @@ function toggleMenu() {
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 border-b border-kteq-gray/50 bg-kteq-black/95 backdrop-blur-md">
+  <!-- Keep the background solid, with no transparency or blur. Recent iPhones
+       blur the top of the page over a header that isn't. -->
+  <header class="sticky top-0 z-40 border-b border-kteq-gray/50 bg-kteq-black">
     <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
       <!-- Logo / Station ID -->
       <RouterLink to="/" aria-label="KTEQ — Home" class="group flex items-center gap-3" @click="mobileMenuOpen = false">

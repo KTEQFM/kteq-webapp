@@ -16,6 +16,7 @@ interface Show {
   description:  string
   djSlugs:      string[]
   image:        string
+  blockColor:   string
   genre:        string
   isActive:     boolean
   isAutomation: boolean
@@ -41,7 +42,7 @@ const confirmDeleteSlug = ref<string | null>(null)
 function blankShow(): Show {
   return {
     slug: '', name: '', tagline: '', description: '',
-    djSlugs: [], image: '', genre: '',
+    djSlugs: [], image: '', blockColor: '', genre: '',
     isActive: true, isAutomation: false, socialLinks: {},
   }
 }
@@ -88,7 +89,8 @@ function openEdit(show: Show) {
   isNew.value = false
   originalSlug.value = show.slug
   expandedId.value = show.slug
-  Object.assign(editForm, JSON.parse(JSON.stringify(show)))
+  // Start from a blank show so a field missing here doesn't keep the last one's value
+  Object.assign(editForm, blankShow(), JSON.parse(JSON.stringify(show)))
   // Ensure all SOCIAL_KEYS are present in the form (as empty strings)
   for (const k of SOCIAL_KEYS) {
     if (!(k in editForm.socialLinks)) editForm.socialLinks[k] = ''
@@ -266,6 +268,15 @@ async function handleDelete(slug: string) {
                 <input type="url" v-model="editForm.image" placeholder="https://…"
                   class="w-full rounded-md border border-kteq-gray/50 bg-kteq-void px-3 py-1.5 font-body text-sm text-kteq-white placeholder-kteq-muted/50 focus:border-kteq-yellow/50 focus:outline-none focus:ring-1 focus:ring-kteq-yellow/50" />
               </div>
+              <div>
+                <label class="mb-1 block font-display text-xs font-medium text-kteq-light">Block color <span class="font-normal text-kteq-muted">(tints the show's photos)</span></label>
+                <div class="flex gap-2">
+                  <input type="color" :value="editForm.blockColor || '#1a1a1a'" @input="editForm.blockColor = ($event.target as HTMLInputElement).value" aria-label="Pick a block color"
+                    class="h-9 w-12 shrink-0 cursor-pointer rounded-md border border-kteq-gray/50 bg-kteq-void p-1" />
+                  <input type="text" v-model="editForm.blockColor" placeholder="None" aria-label="Block color code"
+                    class="w-full rounded-md border border-kteq-gray/50 bg-kteq-void px-3 py-1.5 font-mono text-sm text-kteq-white placeholder-kteq-muted/50 focus:border-kteq-yellow/50 focus:outline-none focus:ring-1 focus:ring-kteq-yellow/50" />
+                </div>
+              </div>
             </div>
             <div class="mt-4">
               <label class="mb-1 block font-display text-xs font-medium text-kteq-light">Tagline</label>
@@ -416,6 +427,15 @@ async function handleDelete(slug: string) {
                   <label class="mb-1 block font-display text-xs font-medium text-kteq-light">Image URL</label>
                   <input type="url" v-model="editForm.image" placeholder="https://…"
                     class="w-full rounded-md border border-kteq-gray/50 bg-kteq-void px-3 py-1.5 font-body text-sm text-kteq-white placeholder-kteq-muted/50 focus:border-kteq-yellow/50 focus:outline-none focus:ring-1 focus:ring-kteq-yellow/50" />
+                </div>
+                <div>
+                  <label class="mb-1 block font-display text-xs font-medium text-kteq-light">Block color <span class="font-normal text-kteq-muted">(tints the show's photos)</span></label>
+                  <div class="flex gap-2">
+                    <input type="color" :value="editForm.blockColor || '#1a1a1a'" @input="editForm.blockColor = ($event.target as HTMLInputElement).value" aria-label="Pick a block color"
+                      class="h-9 w-12 shrink-0 cursor-pointer rounded-md border border-kteq-gray/50 bg-kteq-void p-1" />
+                    <input type="text" v-model="editForm.blockColor" placeholder="None" aria-label="Block color code"
+                      class="w-full rounded-md border border-kteq-gray/50 bg-kteq-void px-3 py-1.5 font-mono text-sm text-kteq-white placeholder-kteq-muted/50 focus:border-kteq-yellow/50 focus:outline-none focus:ring-1 focus:ring-kteq-yellow/50" />
+                  </div>
                 </div>
               </div>
               <div class="mt-4">

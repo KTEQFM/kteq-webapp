@@ -7,10 +7,13 @@ const dismissed = ref(false)
 </script>
 
 <template>
+  <!-- Pinned to the top, where the header slides over it as the page scrolls.
+       Recent iPhones blur whatever is at the top of the page unless it's pinned
+       there with a solid background. -->
   <div
     v-if="!dismissed"
     role="alert"
-    class="relative bg-kteq-yellow px-4 py-2 text-center font-display text-sm font-medium text-kteq-black"
+    class="sticky top-0 z-30 bg-kteq-yellow px-4 py-2 text-center font-display text-sm font-medium text-kteq-black"
   >
     <component
       :is="content.settings.bannerUrl ? 'a' : 'span'"

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { ref, watch, nextTick, onUnmounted } from 'vue'
+import { computed, ref, watch, nextTick, onUnmounted } from 'vue'
 import NowPlaying from './NowPlaying.vue'
 import RecentlyPlayed from './RecentlyPlayed.vue'
+import ShowBackdrop from '@/components/schedule/ShowBackdrop.vue'
 import { useNowPlayingStore } from '@/stores/nowPlaying'
 import { useNowOnAir } from '@/composables/useNowOnAir'
 import { formatTime } from '@/utils/formatTime'
+import { randomShowPhoto, type ShowPhoto } from '@/utils/showPhotos'
 
 // Slides up from behind the player bar. The bar stays visible and usable, so
 // play, stop, and volume live there and not in here.
@@ -13,6 +15,15 @@ const open = defineModel<boolean>({ required: true })
 const nowPlaying = useNowPlayingStore()
 const { currentShow } = useNowOnAir()
 const panel = ref<HTMLElement | null>(null)
+
+// The current show's art along the edge of the drawer. A new piece each time it
+// opens, and when the show changes.
+const stripPhoto = ref<ShowPhoto>()
+const stripColor = computed(() => currentShow.value?.show.blockColor)
+const hasStrip = computed(() => Boolean(stripPhoto.value || stripColor.value))
+watch([open, () => currentShow.value?.show.slug], ([isOpen, slug]) => {
+  if (isOpen) stripPhoto.value = randomShowPhoto(slug ?? '')
+}, { immediate: true })
 
 function onKey(e: KeyboardEvent) { if (e.key === 'Escape') open.value = false }
 
@@ -65,22 +76,30 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       class="fixed inset-x-0 bottom-[var(--spacing-player)] z-[46] max-h-[calc(100dvh-var(--spacing-player)-2rem)] overflow-y-auto overscroll-contain rounded-t-2xl border-t border-kteq-gray bg-kteq-void outline-none"
       @click="onPanelClick"
     >
-      <div class="mx-auto max-w-4xl px-4 py-6">
-        <NowPlaying>
-          <p v-if="currentShow" class="mt-4 text-sm text-kteq-muted">
-            <!-- With no song info, the show name is already the headline -->
-            <template v-if="nowPlaying.track">
-              Part of
-              <RouterLink :to="`/shows/${currentShow.show.slug}`">{{ currentShow.show.name }}</RouterLink>,
-              on until {{ formatTime(currentShow.slot.endTime) }}
-            </template>
-            <template v-else>
-              On until {{ formatTime(currentShow.slot.endTime) }}.
-              <RouterLink :to="`/shows/${currentShow.show.slug}`">About this show</RouterLink>
-            </template>
-          </p>
-        </NowPlaying>
-        <RecentlyPlayed class="mt-6" />
+      <!-- Art across the top on phones. On wider screens it fills the space from the
+           left edge of the screen to the content, which stays centered. On
+           narrower ones it's a 4rem strip. -->
+      <div :class="hasStrip && 'sm:grid sm:grid-cols-[minmax(4rem,calc(50%-28.5rem))_minmax(0,1fr)]'">
+        <div v-if="hasStrip" class="relative isolate h-20 overflow-hidden sm:h-auto">
+          <ShowBackdrop :photo="stripPhoto" :color="stripColor" />
+        </div>
+        <div class="py-6" :class="hasStrip ? 'px-4 sm:max-w-[56.5rem] sm:pl-6' : 'mx-auto max-w-4xl px-4'">
+          <NowPlaying>
+            <p v-if="currentShow" class="mt-4 text-sm text-kteq-muted">
+              <!-- With no song info, the show name is already the headline -->
+              <template v-if="nowPlaying.track">
+                Part of
+                <RouterLink :to="`/shows/${currentShow.show.slug}`">{{ currentShow.show.name }}</RouterLink>,
+                on until {{ formatTime(currentShow.slot.endTime) }}
+              </template>
+              <template v-else>
+                On until {{ formatTime(currentShow.slot.endTime) }}.
+                <RouterLink :to="`/shows/${currentShow.show.slug}`">About this show</RouterLink>
+              </template>
+            </p>
+          </NowPlaying>
+          <RecentlyPlayed class="mt-6" />
+        </div>
       </div>
     </div>
   </Transition>

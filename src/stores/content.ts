@@ -24,6 +24,7 @@ interface Show {
   description: string
   djSlugs: string[]
   image: string
+  blockColor?: string  // tints the show's blocks on the schedule and home page
   genre: string
   isActive: boolean
   isAutomation?: boolean

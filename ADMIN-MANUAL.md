@@ -164,6 +164,7 @@ Each show has:
 | **Genre** | Genre label, e.g., "Punk / Hardcore" |
 | **DJs** | Which DJs host this show |
 | **Image** | Path to the show's artwork (see Section 5) |
+| **Block color** | Tints the show's photos on the home page and schedule. Empty = no tint |
 | **Active** | Whether the show is currently airing. Inactive shows are hidden but not deleted |
 
 ### DJ Profiles
@@ -390,6 +391,25 @@ After uploading, use the path starting with `/images/`:
 
 Note: the path starts with `/images/`, not `public/images/`.
 
+### Show background images
+
+The On Air Now card and the schedule fill each show's blocks with a random image from that show's folder. The now playing drawer shows one down its left side, or across the top on phones:
+
+| Show | Folder |
+|------|--------|
+| KTEQ Solid Gold | `public/img/shows/solid-gold/` |
+| The Digital Years | `public/img/shows/the-digital-years/` |
+
+- **Both folders hold abstract art made for the site.** Solid Gold uses large halftone dots. The Digital Years uses chopped, stretched slices. They're finished images, so nothing needs to be regenerated or kept running. Photos work in these folders too.
+- **To add images,** upload them to the folder. The site picks them up on its own about a minute later. To take one out, delete it from the folder.
+- **Color photos are fine.** The site turns them black and white and tints them with the show's **Block color** (Admin → Shows).
+- **Have as many images as the show has blocks on the schedule** and none will appear twice (21 for Solid Gold, 14 for The Digital Years). With fewer, repeats are spread as far apart as possible. Save each image only once.
+- **File types and size:** JPG, PNG, WebP, or AVIF, under 500 KB each. iPhone HEIC photos have to be converted to JPG first.
+- **If you use photos, pick ones that work in any shape.** On Air Now shows a wide, short strip near the top of the photo. Group shots taken from a few steps back fit best. Tight close-ups of one face don't. The text sits along the bottom or left edge.
+- **If a head gets cut off,** add the photo to `content/photo-focus.json` with its folder, its name without the file type, and a number: `"solid-gold/my-photo": 4`. 0 shows the top edge of the photo and 100 the bottom. If the top of a head is missing, use a lower number. If the chin is missing, use a higher one. Photos not on the list use 10.
+- **Only upload images KTEQ has permission to use.** The site and this repository are public. A photo found online usually isn't cleared, even if it looks like a press photo. Check the terms that came with the press kit and keep that email.
+- **For a new show,** make a folder with exactly the same name as the show's slug.
+
 ---
 
 ## 6. Content File Reference
@@ -426,6 +446,7 @@ Each day contains an array of time slots:
   "description": "Longer description, supports Markdown.",
   "djSlugs": ["alex-r"],
   "image": "/images/shows/deep-cut.jpg",
+  "blockColor": "#a87a1a",
   "genre": "Eclectic / Indie",
   "isActive": true,
   "isAutomation": false,

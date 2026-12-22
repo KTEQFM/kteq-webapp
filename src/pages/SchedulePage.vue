@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import ShowBackdrop from '@/components/schedule/ShowBackdrop.vue'
 import { useContentStore } from '@/stores/content'
+import { dealShowPhotos } from '@/utils/showPhotos'
 
 const content = useContentStore()
 
@@ -17,6 +19,13 @@ const dayLabelsFull: Record<string, string> = {
 // Mobile: show one day at a time
 const today = new Date().getDay()
 const selectedDay = ref(days[today])
+
+// Picked once when the page opens, so the photos hold still
+const photos = dealShowPhotos(
+  days.flatMap((day, col) =>
+    content.getScheduleForDay(day).map((slot, row) => ({ id: slot.id, slug: slot.showSlug, col, row }))
+  )
+)
 
 function getShowName(slug: string): string {
   return content.showBySlug[slug]?.name || slug
@@ -77,26 +86,29 @@ function formatTime(t: string): string {
       <div
         v-for="slot in content.getScheduleForDay(selectedDay)"
         :key="slot.id"
-        class="rounded-lg border p-4 transition-colors"
+        class="relative isolate flex min-h-24 flex-col justify-end overflow-hidden rounded-lg border bg-kteq-dark p-4 transition-colors"
         :class="isNow(selectedDay, slot.startTime, slot.endTime)
-          ? 'border-kteq-yellow/40 bg-kteq-yellow/5'
-          : 'border-kteq-gray/30 bg-kteq-dark'"
+          ? 'border-kteq-yellow ring-1 ring-kteq-yellow'
+          : 'border-kteq-gray/30'"
       >
-        <div class="flex items-center gap-2">
+        <ShowBackdrop :photo="photos[slot.id]" :color="content.showBySlug[slot.showSlug]?.blockColor">
+          <div class="h-full bg-gradient-to-r from-black/80 via-black/60 to-black/10" />
+        </ShowBackdrop>
+        <div class="relative flex items-center gap-2">
           <span v-if="isNow(selectedDay, slot.startTime, slot.endTime)" class="on-air-dot" aria-hidden="true" />
           <span v-if="isNow(selectedDay, slot.startTime, slot.endTime)" class="sr-only">On air now — </span>
-          <span class="font-mono text-xs text-kteq-muted">
+          <span class="font-mono text-xs text-kteq-light">
             {{ formatTime(slot.startTime) }}–{{ formatTime(slot.endTime) }}
           </span>
           <span v-if="slot.isAutomation" class="rounded bg-kteq-gray px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-kteq-muted">Auto</span>
         </div>
         <RouterLink
           :to="`/shows/${slot.showSlug}`"
-          class="mt-1 block font-display text-base font-semibold text-kteq-white hover:text-kteq-yellow transition-colors"
+          class="relative mt-1 block font-display text-base font-semibold text-kteq-white hover:text-kteq-yellow transition-colors"
         >
           {{ getShowName(slot.showSlug) }}
         </RouterLink>
-        <p v-if="slot.notes" class="mt-1 text-xs text-kteq-muted">{{ slot.notes }}</p>
+        <p v-if="slot.notes" class="relative mt-1 text-xs text-kteq-light">{{ slot.notes }}</p>
       </div>
     </div>
 
@@ -126,19 +138,22 @@ function formatTime(t: string): string {
               <div
                 v-for="slot in content.getScheduleForDay(day)"
                 :key="slot.id"
-                class="mb-1 rounded-md border p-2.5 transition-colors"
+                class="relative isolate mb-1.5 flex min-h-28 flex-col justify-end overflow-hidden rounded-md border bg-kteq-dark p-2.5 transition-colors"
                 :class="isNow(day, slot.startTime, slot.endTime)
-                  ? 'border-kteq-yellow/40 bg-kteq-yellow/5'
-                  : 'border-kteq-gray/20 bg-kteq-dark hover:border-kteq-gray/40'"
+                  ? 'border-kteq-yellow ring-1 ring-kteq-yellow'
+                  : 'border-kteq-gray/20 hover:border-kteq-muted/50'"
               >
-                <div class="flex items-center gap-1.5">
+                <ShowBackdrop :photo="photos[slot.id]" :color="content.showBySlug[slot.showSlug]?.blockColor">
+                  <div class="h-full bg-gradient-to-t from-black/85 via-black/55 to-transparent" />
+                </ShowBackdrop>
+                <div class="relative flex items-center gap-1.5">
                   <span v-if="isNow(day, slot.startTime, slot.endTime)" class="on-air-dot" aria-hidden="true" />
                   <span v-if="isNow(day, slot.startTime, slot.endTime)" class="sr-only">On air now — </span>
-                  <span class="font-mono text-[10px] text-kteq-muted">{{ formatTime(slot.startTime) }}</span>
+                  <span class="font-mono text-[11px] text-kteq-light">{{ formatTime(slot.startTime) }}</span>
                 </div>
                 <RouterLink
                   :to="`/shows/${slot.showSlug}`"
-                  class="mt-0.5 block font-display text-xs font-semibold text-kteq-light hover:text-kteq-yellow transition-colors leading-tight"
+                  class="relative mt-0.5 block font-display text-sm font-semibold text-kteq-white hover:text-kteq-yellow transition-colors leading-tight"
                 >
                   {{ getShowName(slot.showSlug) }}
                 </RouterLink>

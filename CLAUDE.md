@@ -43,6 +43,9 @@ Until it's fixed, the site shows the scheduled show name, and playback isn't aff
 
 **The default cover** (station IDs, PSAs, songs with no match) lives in two places: `public/img/K55-Square.png` here, set in `src/utils/defaultCover.ts`, and Aiir under Stations → Now playing → Default cover art. Change both.
 
+### Show photos
+`ShowBackdrop.vue` fills the On Air Now card, schedule blocks, and the left side of the now playing drawer (the top on phones) with a random photo from `public/img/shows/<show-slug>/`, made black and white and tinted with the show's `blockColor` (`content/shows.json`, editable in Admin → Shows). `vite-plugin-show-images.ts` lists the folders at build time as `virtual:show-images`, so no photo is ever named in code. `src/utils/showPhotos.ts` does the shuffling. `content/photo-focus.json` sets which part of a photo shows in wide blocks (0 top, 100 bottom; unlisted photos use 10).
+
 ### Campaign phase system
 A `campaignPhase` value in `content/settings.json` drives conditional rendering across the site. "(Re)Discover KTEQ" is the internal campaign name; the public-facing messaging differs per phase:
 

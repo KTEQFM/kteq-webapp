@@ -1,11 +1,18 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import CampaignHero from '@/components/campaign/CampaignHero.vue'
 import { useContentStore } from '@/stores/content'
 import { useNowOnAir } from '@/composables/useNowOnAir'
+import ShowBackdrop from '@/components/schedule/ShowBackdrop.vue'
+import { randomShowPhoto } from '@/utils/showPhotos'
 import { formatTime } from '@/utils/formatTime'
 
 const content = useContentStore()
 const { currentShow } = useNowOnAir()
+
+// A new random photo on each visit, and again when the show changes
+const onAirSlug = computed(() => currentShow.value?.show.slug ?? '')
+const onAirPhoto = computed(() => randomShowPhoto(onAirSlug.value))
 
 // Homepage section visibility (defaults to true if not set)
 const hp = (content.settings as any).homepageElements ?? {}
@@ -29,25 +36,31 @@ const recentHistory = [...content.historyArticles]
 
     <!-- What's On Now -->
     <section v-if="showSchedule" class="border-b border-kteq-gray/30 bg-kteq-black">
-      <div class="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+      <div class="mx-auto max-w-6xl px-4 pb-3 pt-6 sm:pb-4 sm:pt-8">
         <div class="flex items-center gap-3 mb-4">
           <span class="on-air-dot" />
           <h2 class="font-display text-xs font-semibold uppercase tracking-widest text-kteq-muted">
             On Air Now
           </h2>
         </div>
-        <div v-if="currentShow" class="rounded-lg border border-kteq-gray/30 bg-kteq-dark p-6">
+        <div
+          v-if="currentShow"
+          class="relative isolate flex min-h-44 flex-col justify-end overflow-hidden rounded-lg border border-kteq-gray/30 bg-kteq-dark p-6 sm:min-h-56"
+        >
+          <ShowBackdrop :photo="onAirPhoto" :color="currentShow.show.blockColor">
+            <div class="h-full bg-gradient-to-t from-black/85 via-black/55 to-transparent sm:bg-gradient-to-r sm:via-black/45" />
+          </ShowBackdrop>
           <RouterLink
             :to="`/shows/${currentShow.show.slug}`"
-            class="group"
+            class="group relative"
           >
             <h3 class="font-display text-2xl font-bold text-kteq-white group-hover:text-kteq-yellow transition-colors">
               {{ currentShow.show.name }}
             </h3>
-            <p v-if="currentShow.show.tagline" class="mt-1 text-sm text-kteq-muted">
+            <p v-if="currentShow.show.tagline" class="mt-1 text-sm text-kteq-light">
               {{ currentShow.show.tagline }}
             </p>
-            <p class="mt-2 font-mono text-xs text-kteq-muted">
+            <p class="mt-2 font-mono text-xs text-kteq-light">
               {{ formatTime(currentShow.slot.startTime) }}–{{ formatTime(currentShow.slot.endTime) }}
               <span v-if="currentShow.slot.isAutomation" class="ml-2 rounded bg-kteq-gray px-2 py-0.5 text-[10px] uppercase tracking-wider">Automation</span>
             </p>
@@ -61,7 +74,7 @@ const recentHistory = [...content.historyArticles]
 
     <!-- Recent From the Timeline -->
     <section v-if="showHistory && recentHistory.length" class="border-b border-kteq-gray/30 bg-kteq-void">
-      <div class="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+      <div class="mx-auto max-w-6xl px-4 py-3 sm:py-4">
         <div class="flex items-center justify-between mb-4">
           <h2 class="font-display text-xs font-semibold uppercase tracking-widest text-kteq-muted">
             From Our History
@@ -88,7 +101,7 @@ const recentHistory = [...content.historyArticles]
 
     <!-- Recent Blog Posts -->
     <section v-if="showBlog && recentPosts.length" class="bg-kteq-black">
-      <div class="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+      <div class="mx-auto max-w-6xl px-4 pb-6 pt-3 sm:pb-8 sm:pt-4">
         <div class="flex items-center justify-between mb-4">
           <h2 class="font-display text-xs font-semibold uppercase tracking-widest text-kteq-muted">
             Latest News
