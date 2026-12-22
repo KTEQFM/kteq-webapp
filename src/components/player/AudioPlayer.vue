@@ -84,8 +84,10 @@ watch(drawerOpen, (open) => {
               {{ player.hasError ? 'Press play to try again' : player.isLoading ? 'Connecting…' : nowPlaying.track?.artist || content.settings.stationTagline }}
             </span>
           </span>
+          <!-- Yellow outline on phones, where it sits alone in the corner. Quieter
+               on wider screens, so it doesn't compete with the play button. -->
           <span
-            class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-kteq-gray text-kteq-light transition-colors group-hover:text-kteq-yellow sm:ml-2"
+            class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-kteq-yellow/10 text-kteq-yellow ring-[1.5px] ring-inset ring-kteq-yellow/70 transition-colors sm:ml-2 sm:h-9 sm:w-9 sm:bg-kteq-gray sm:text-kteq-white sm:ring-1 sm:ring-white/20 sm:group-hover:text-kteq-yellow sm:group-hover:ring-kteq-yellow/50"
             :title="drawerOpen ? 'Close' : 'Now playing and recent songs'"
           >
             <svg
