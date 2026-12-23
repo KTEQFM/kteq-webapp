@@ -17,13 +17,40 @@ const nowPlaying = useNowPlayingStore()
 const { currentShow } = useNowOnAir()
 const panel = ref<HTMLElement | null>(null)
 
-// The current show's art along the edge of the drawer. A new piece each time it
-// opens, and when the show changes.
+// The current show's art along the edge of the drawer: a new piece each time it
+// opens, and when the show changes. The next piece is picked and loaded while
+// the drawer is closed, so it's ready the moment the drawer opens and the
+// visitor never sees one picture swap for another.
 const stripPhoto = ref<ShowPhoto>()
 const stripColor = computed(() => currentShow.value?.show.blockColor)
 const hasStrip = computed(() => Boolean(stripPhoto.value || stripColor.value))
-watch([open, () => currentShow.value?.show.slug], ([isOpen, slug]) => {
-  if (isOpen) stripPhoto.value = randomShowPhoto(slug ?? '')
+const showSlug = computed(() => currentShow.value?.show.slug ?? '')
+let nextPhoto: ShowPhoto | undefined
+
+// Loads a photo into the browser's cache and decodes it, without showing it
+function preload(photo?: ShowPhoto): Promise<void> {
+  if (!photo) return Promise.resolve()
+  const img = new Image()
+  img.src = photo.src
+  return img.decode().catch(() => {})
+}
+
+// Runs once the drawer has finished sliding away, and when the show changes
+// while it's closed
+function readyNextPhoto() {
+  nextPhoto = randomShowPhoto(showSlug.value)
+  preload(nextPhoto)
+}
+
+watch(open, (isOpen) => { if (isOpen) stripPhoto.value = nextPhoto })
+
+watch(showSlug, async (slug) => {
+  if (!open.value) return readyNextPhoto()
+  // The show changed with the drawer open: keep the current picture up until
+  // the new show's picture has loaded
+  const photo = randomShowPhoto(slug)
+  await preload(photo)
+  if (open.value && showSlug.value === slug) stripPhoto.value = photo
 }, { immediate: true })
 
 function onKey(e: KeyboardEvent) { if (e.key === 'Escape') open.value = false }
@@ -66,6 +93,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     leave-active-class="transition-transform duration-200 ease-in motion-reduce:transition-none"
     enter-from-class="translate-y-full"
     leave-to-class="translate-y-full"
+    @after-leave="readyNextPhoto"
   >
     <div
       v-if="open"
