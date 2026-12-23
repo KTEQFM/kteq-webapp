@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import ShowBackdrop from '@/components/schedule/ShowBackdrop.vue'
 import { useContentStore } from '@/stores/content'
 import { dealShowPhotos } from '@/utils/showPhotos'
+import { stationNow, zoneNote } from '@/utils/stationTime'
 
 const content = useContentStore()
 
@@ -17,7 +18,7 @@ const dayLabelsFull: Record<string, string> = {
 }
 
 // Mobile: show one day at a time
-const today = new Date().getDay()
+const today = stationNow().day
 const selectedDay = ref(days[today])
 
 // Picked once when the page opens, so the photos hold still
@@ -32,10 +33,9 @@ function getShowName(slug: string): string {
 }
 
 function isNow(day: string, startTime: string, endTime: string): boolean {
-  const now = new Date()
-  const currentDay = days[now.getDay()]
-  if (day !== currentDay) return false
-  const time = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`
+  const now = stationNow()
+  if (day !== days[now.day]) return false
+  const { time } = now
   if (endTime === '00:00') return time >= startTime
   return time >= startTime && time < endTime
 }
@@ -53,7 +53,7 @@ function formatTime(t: string): string {
   <div class="mx-auto max-w-6xl px-4 py-12">
     <h1 class="font-display text-3xl font-bold text-kteq-white sm:text-4xl">Schedule</h1>
     <p class="mt-2 text-kteq-muted">
-      KTEQ programming runs 24/7. Live shows are highlighted below.
+      KTEQ programming runs 24/7. Live shows are highlighted below.<template v-if="zoneNote()"> All times are Mountain Time.</template>
     </p>
 
     <!-- Mobile: Day selector tabs -->

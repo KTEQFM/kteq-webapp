@@ -1,0 +1,26 @@
+{
+  "show": {
+    "slug": "example",
+    "name": "Your Show Name",
+    "tagline": "One line that tells people what they're in for.",
+    "description": "This is where you sell it. Tell people what they'll hear, who it's for, and why you're the one playing it. Two to four sentences is plenty.\n\nName a few artists you'd put in a typical hour. That tells a listener more than a genre ever will.",
+    "djSlugs": ["example"],
+    "image": "",
+    "blockColor": "#2f7d8c",
+    "genre": "Your genre, or freeform",
+    "isActive": false,
+    "isAutomation": false,
+    "socialLinks": { "instagram": "https://www.instagram.com/", "mixcloud": "https://www.mixcloud.com/" }
+  },
+  "dj": {
+    "slug": "example",
+    "name": "Your Air Name",
+    "bio": "A few sentences about you: how you got into this music, what else you do, what you'd play if you only had one record left. Use whatever name and details you're comfortable having on a public website.",
+    "image": "",
+    "showSlugs": ["example"],
+    "yearJoined": 0,
+    "isActive": false,
+    "socialLinks": {}
+  },
+  "times": [{ "days": "Tuesday", "times": "7 PM–9 PM" }]
+}

@@ -6,6 +6,7 @@ import ShowBackdrop from '@/components/schedule/ShowBackdrop.vue'
 import { useNowPlayingStore } from '@/stores/nowPlaying'
 import { useNowOnAir } from '@/composables/useNowOnAir'
 import { formatTime } from '@/utils/formatTime'
+import { zoneNote } from '@/utils/stationTime'
 import { randomShowPhoto, type ShowPhoto } from '@/utils/showPhotos'
 
 // Slides up from behind the player bar. The bar stays visible and usable, so
@@ -89,11 +90,10 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
               <!-- With no song info, the show name is already the headline -->
               <template v-if="nowPlaying.track">
                 Part of
-                <RouterLink :to="`/shows/${currentShow.show.slug}`">{{ currentShow.show.name }}</RouterLink>,
-                on until {{ formatTime(currentShow.slot.endTime) }}
+                <RouterLink :to="`/shows/${currentShow.show.slug}`">{{ currentShow.show.name }}</RouterLink><template v-if="currentShow.endTime">, on until {{ formatTime(currentShow.endTime) }}{{ zoneNote() }}</template>
               </template>
               <template v-else>
-                On until {{ formatTime(currentShow.slot.endTime) }}.
+                <template v-if="currentShow.endTime">On until {{ formatTime(currentShow.endTime) }}{{ zoneNote() }}. </template>
                 <RouterLink :to="`/shows/${currentShow.show.slug}`">About this show</RouterLink>
               </template>
             </p>

@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { currentRun, type WeekBlock } from '@/utils/showTimes'
+import { stationNow } from '@/utils/stationTime'
 
 // Build-time imports — these get bundled into the app
 import settingsData from '@content/settings.json'
@@ -17,7 +19,7 @@ const campaignModules = import.meta.glob('@content/campaigns/*.json', { eager: t
 // History articles via glob import
 const historyModules = import.meta.glob('@content/history/*.json', { eager: true }) as Record<string, { default: any }>
 
-interface Show {
+export interface Show {
   slug: string
   name: string
   tagline: string
@@ -31,7 +33,7 @@ interface Show {
   socialLinks: Record<string, string>
 }
 
-interface DJ {
+export interface DJ {
   slug: string
   name: string
   bio: string
@@ -151,15 +153,25 @@ interface BlogPost {
   updatedAt: string
 }
 
+// The content files change through the admin panel, so their shape is set by the
+// types above and never guessed from what's in the files today. Otherwise adding
+// the first show with an Instagram link, say, would stop the site from building.
+const typed = {
+  schedule: scheduleData as unknown as { lastUpdated: string; updatedBy?: string; days: Record<string, ScheduleSlot[]> },
+  shows: showsData.shows as unknown as Show[],
+  djs: djsData.djs as unknown as DJ[],
+  timeline: timelineData.entries as unknown as TimelineEntry[],
+}
+
 export const useContentStore = defineStore('content', () => {
   // Settings
   const settings = ref(settingsData)
 
   // Schedule
-  const schedule = ref(scheduleData)
+  const schedule = ref(typed.schedule)
 
   // Shows (keyed by slug for quick lookup)
-  const shows = ref<Show[]>(showsData.shows)
+  const shows = ref<Show[]>(typed.shows)
   const showBySlug = computed(() => {
     const map: Record<string, Show> = {}
     for (const show of shows.value) {
@@ -169,7 +181,7 @@ export const useContentStore = defineStore('content', () => {
   })
 
   // DJs
-  const djs = ref<DJ[]>(djsData.djs)
+  const djs = ref<DJ[]>(typed.djs)
   const djBySlug = computed(() => {
     const map: Record<string, DJ> = {}
     for (const dj of djs.value) {
@@ -179,7 +191,7 @@ export const useContentStore = defineStore('content', () => {
   })
 
   // Timeline
-  const timeline = ref<TimelineEntry[]>(timelineData.entries)
+  const timeline = ref<TimelineEntry[]>(typed.timeline)
   const timelineSorted = computed(() =>
     [...timeline.value].sort((a, b) => {
       if (a.year !== b.year) return a.year - b.year
@@ -228,27 +240,45 @@ export const useContentStore = defineStore('content', () => {
 
   // Schedule helpers
   function getScheduleForDay(day: string): ScheduleSlot[] {
-    return schedule.value.days[day as keyof typeof schedule.value.days] || []
+    return schedule.value.days[day] ?? []
   }
 
-  function getCurrentShow(): { slot: ScheduleSlot; show: Show } | null {
-    const now = new Date()
-    const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
-    const day = days[now.getDay()]
-    const time = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`
+  const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
 
-    const slots = getScheduleForDay(day)
+  function getBlocksForShow(slug: string): WeekBlock[] {
+    return days.flatMap((name, day) =>
+      getScheduleForDay(name)
+        .filter(slot => slot.showSlug === slug)
+        .map(({ startTime, endTime }) => ({ day, startTime, endTime }))
+    )
+  }
+
+  // startTime and endTime cover the show's whole run, even when the schedule
+  // splits it at midnight. They're empty for a show that's on around the clock.
+  function getCurrentShow(): { slot: ScheduleSlot; show: Show; startTime: string; endTime: string } | null {
+    const { day, time } = stationNow()
+    const found = (slot: ScheduleSlot, show: Show) => ({ slot, show, ...currentRun(getBlocksForShow(show.slug), day, time) })
+
+    const slots = getScheduleForDay(days[day])
     for (const slot of slots) {
       const show = showBySlug.value[slot.showSlug]
       if (!show) continue   // orphaned slug — skip rather than crash
       // Handle midnight-crossing shows
       if (slot.endTime === '00:00') {
-        if (time >= slot.startTime) return { slot, show }
+        if (time >= slot.startTime) return found(slot, show)
       } else if (time >= slot.startTime && time < slot.endTime) {
-        return { slot, show }
+        return found(slot, show)
       }
     }
     return null
+  }
+
+  // A DJ and a show can be linked from either side
+  function getHosts(show: Show): DJ[] {
+    return djs.value.filter(dj => show.djSlugs?.includes(dj.slug) || dj.showSlugs?.includes(show.slug))
+  }
+  function getShowsForDj(dj: DJ): Show[] {
+    return shows.value.filter(show => dj.showSlugs?.includes(show.slug) || show.djSlugs?.includes(dj.slug))
   }
 
   return {
@@ -267,6 +297,9 @@ export const useContentStore = defineStore('content', () => {
     historyArticles,
     historyBySlug,
     getScheduleForDay,
-    getCurrentShow
+    getBlocksForShow,
+    getCurrentShow,
+    getHosts,
+    getShowsForDj
   }
 })

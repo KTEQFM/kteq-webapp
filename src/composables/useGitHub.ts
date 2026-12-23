@@ -80,7 +80,7 @@ export async function verifyToken(token: string): Promise<VerifyResult> {
 function saveErrorMessage(status: number, apiMessage: string | undefined, path: string): string {
   if (status === 401) return 'Your token has expired or been revoked. Sign out and sign in with a new token.'
   if (status === 403 || status === 404) {
-    return 'GitHub refused the save. If you just created your token, it may still be waiting for approval from station leadership. Otherwise the token is missing Contents: Read and write.'
+    return `GitHub refused the save. If you just created your token, it may still be waiting for approval from station leadership. Otherwise, edit the token on GitHub so it includes the ${REPO} repository with Contents: Read and write.`
   }
   if (status === 409 || status === 422) {
     return `Someone else changed ${path} since you opened it. Reload the page and make your edit again.`

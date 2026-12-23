@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useContentStore } from '@/stores/content'
+import ShowCard from '@/components/shows/ShowCard.vue'
+import { dealShowPhotos } from '@/utils/showPhotos'
 
 const content = useContentStore()
 const activeShows = computed(() => content.shows.filter(s => s.isActive && !s.isAutomation))
 const automationShows = computed(() => content.shows.filter(s => s.isActive && s.isAutomation))
+
+// Dealt together, so two shows on the station's shared art never match
+const photos = dealShowPhotos(content.shows.map((s, i) => ({ id: s.slug, slug: s.slug, col: i % 3, row: Math.floor(i / 3) })))
 </script>
 
 <template>
@@ -14,20 +19,7 @@ const automationShows = computed(() => content.shows.filter(s => s.isActive && s
 
     <!-- Live shows -->
     <div v-if="activeShows.length" class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <RouterLink
-        v-for="show in activeShows"
-        :key="show.slug"
-        :to="`/shows/${show.slug}`"
-        class="group rounded-lg border border-kteq-gray/30 bg-kteq-dark p-5 transition-colors hover:border-kteq-yellow/30"
-      >
-        <h2 class="font-display text-lg font-semibold text-kteq-white group-hover:text-kteq-yellow transition-colors">
-          {{ show.name }}
-        </h2>
-        <p v-if="show.tagline" class="mt-1 text-sm text-kteq-muted">{{ show.tagline }}</p>
-        <span class="mt-3 inline-block rounded-full bg-kteq-void px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-kteq-muted">
-          {{ show.genre }}
-        </span>
-      </RouterLink>
+      <ShowCard v-for="show in activeShows" :key="show.slug" :show="show" :photo="photos[show.slug]" />
     </div>
 
     <div v-else class="mt-8 rounded-lg border border-kteq-gray/30 bg-kteq-dark p-8 text-center">
@@ -36,10 +28,9 @@ const automationShows = computed(() => content.shows.filter(s => s.isActive && s
 
     <!-- Automation -->
     <div v-if="automationShows.length" class="mt-12">
-      <h2 class="font-display text-xs font-semibold uppercase tracking-widest text-kteq-muted mb-4">Automated Programming</h2>
-      <div v-for="show in automationShows" :key="show.slug" class="rounded-lg border border-kteq-gray/20 bg-kteq-void p-4">
-        <h3 class="font-display text-sm font-semibold text-kteq-light">{{ show.name }}</h3>
-        <p class="mt-1 text-xs text-kteq-muted">{{ show.description }}</p>
+      <h2 class="mb-4 font-display text-xs font-semibold uppercase tracking-widest text-kteq-muted">Automated Programming</h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <ShowCard v-for="show in automationShows" :key="show.slug" :show="show" :photo="photos[show.slug]" />
       </div>
     </div>
   </div>

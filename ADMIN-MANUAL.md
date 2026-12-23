@@ -75,7 +75,7 @@ Both methods end up doing the same thing: updating files in the repository, whic
 Each person signs in with their **own** GitHub token. There is no shared station password. Before your first sign-in you need three things:
 
 1. A GitHub account (free at [github.com/signup](https://github.com/signup))
-2. Membership in the **kteq** organization on GitHub. Station leadership sends the invite; accept it from the email or at [github.com/orgs/kteq/invitation](https://github.com/orgs/kteq/invitation)
+2. Membership in the **KTEQFM** organization on GitHub. Station leadership sends the invite; accept it from the email or at [github.com/orgs/KTEQFM/invitation](https://github.com/orgs/KTEQFM/invitation). GitHub may ask you to sign in with your Mines account
 3. A personal token, made with the steps below
 
 #### Creating your token
@@ -83,9 +83,9 @@ Each person signs in with their **own** GitHub token. There is no shared station
 1. Sign in to GitHub and go to [github.com/settings/personal-access-tokens/new](https://github.com/settings/personal-access-tokens/new)
    (the long way: profile picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**)
 2. **Token name:** `KTEQ Admin Panel` plus the device you'll use it on, e.g. `KTEQ Admin Panel – studio iMac`
-3. **Resource owner:** choose **kteq**. If kteq isn't in the list, you haven't accepted the organization invite yet.
+3. **Resource owner:** choose **KTEQFM**, not your own username. If KTEQFM isn't in the list, you haven't accepted the organization invite yet.
 4. **Expiration:** pick the last day of the current semester
-5. **Repository access:** choose **Only select repositories**, then select **kteq-web55**
+5. **Repository access:** choose **Only select repositories**, then select **kteq-webapp**. If you use one token for several KTEQ repositories, make sure this one is on the list.
 6. **Permissions:** find **Contents** under Repository permissions (in some layouts you click **Add permissions** and choose Contents first) and set it to **Read and write**. GitHub adds **Metadata: Read-only** on its own. Leave everything else at No access.
 7. Click **Generate token**
 8. Copy the token (it starts with `github_pat_`). GitHub shows it only once. If you lose it, make a new one.
@@ -163,8 +163,9 @@ Each show has:
 | **Description** | Longer text on the show's dedicated page. Supports Markdown formatting |
 | **Genre** | Genre label, e.g., "Punk / Hardcore" |
 | **DJs** | Which DJs host this show |
-| **Image** | Path to the show's artwork (see Section 5) |
-| **Block color** | Tints the show's photos on the home page and schedule. Empty = no tint |
+| **Image** | Optional picture for the show, used wherever its art appears. Leave it empty and the show gets KTEQ's own art in its block color |
+| **Block color** | Tints the show's art everywhere it appears. Empty = black and white |
+| **Social Links** | Full web addresses, shown under "Follow the show." A bare @handle won't appear |
 | **Active** | Whether the show is currently airing. Inactive shows are hidden but not deleted |
 
 ### DJ Profiles
@@ -176,10 +177,22 @@ Each show has:
 | **Bio** | About the DJ. Supports Markdown |
 | **Shows** | Which shows they host (should match the show's DJ list) |
 | **Year Joined** | When they started at KTEQ |
-| **Image** | Path to their photo |
+| **Image** | Path to their photo. Square works best, at least 600 pixels |
+| **Social Links** | Full web addresses, shown under their bio |
 | **Active** | Set to inactive when they graduate or leave (don't delete) |
 
-When adding a DJ to a show, the link needs to be set in both places — the show's DJ list and the DJ's show list.
+To put a DJ on a show, link them from either side: the show's DJ list or the DJ's show list. Both pages pick it up.
+
+**Post only what the DJ gave you for their page.** The site is public, so use the name they chose and get their OK before adding a photo.
+
+### Setting up a new DJ's page
+
+1. Send them to **kteq.org/#/shows/example**. It shows what their page will look like, lets them try their own name, color, and pictures, and lists what to send. Nothing they try there is saved. The page isn't linked from the menu.
+2. When they reply, upload any pictures (see Section 5).
+3. Add the DJ under **Admin → DJs**, then the show under **Admin → Shows**. Pick the DJ in the show's DJ list.
+4. Add the show's time under **Admin → Schedule**. The show's page works out its own "When it's on" line.
+
+To change the wording on the example page, edit `content/example-show.json`.
 
 ### Blog Posts
 
@@ -274,7 +287,7 @@ These sections are for students with direct access to the GitHub repository. If 
 
 ### Getting started
 
-1. Go to [github.com/kteq/kteq-web55](https://github.com/kteq/kteq-web55)
+1. Go to [github.com/KTEQFM/kteq-webapp](https://github.com/KTEQFM/kteq-webapp)
 2. Navigate to the file you want to edit in the `content/` folder
 3. Click the pencil icon (edit button) in the top-right of the file view
 4. Make your changes
@@ -393,14 +406,15 @@ Note: the path starts with `/images/`, not `public/images/`.
 
 ### Show background images
 
-The On Air Now card and the schedule fill each show's blocks with a random image from that show's folder. The now playing drawer shows one down its left side, or across the top on phones:
+The On Air Now card and the schedule fill each show's blocks with a random image from that show's folder. The now playing drawer shows one down its left side, or across the top on phones. The Shows page and each show's own page use them too:
 
 | Show | Folder |
 |------|--------|
 | KTEQ Solid Gold | `public/img/shows/solid-gold/` |
 | The Digital Years | `public/img/shows/the-digital-years/` |
+| Every show without its own folder or picture | `public/img/shows/default/` |
 
-- **Both folders hold abstract art made for the site.** Solid Gold uses large halftone dots. The Digital Years uses chopped, stretched slices. They're finished images, so nothing needs to be regenerated or kept running. Photos work in these folders too.
+- **These folders hold abstract art made for the site.** Solid Gold uses large halftone dots. The Digital Years uses chopped, stretched slices. The default art looks like layers of cut paper. They're finished images, so nothing needs to be regenerated or kept running. Photos work in these folders too.
 - **To add images,** upload them to the folder. The site picks them up on its own about a minute later. To take one out, delete it from the folder.
 - **Color photos are fine.** The site turns them black and white and tints them with the show's **Block color** (Admin → Shows).
 - **Have as many images as the show has blocks on the schedule** and none will appear twice (21 for Solid Gold, 14 for The Digital Years). With fewer, repeats are spread as far apart as possible. Save each image only once.
@@ -456,6 +470,7 @@ Each day contains an array of time slots:
 
 - `slug` must be unique and is used in schedule.json and in URLs
 - `djSlugs` must match slugs in djs.json
+- Don't use `example` or `default` as a slug. The site uses both
 - `isAutomation` is only `true` for the main KTEQ Automation entry
 
 ### djs.json
@@ -473,7 +488,7 @@ Each day contains an array of time slots:
 }
 ```
 
-- `showSlugs` must match slugs in shows.json (two-way link)
+- `showSlugs` must match slugs in shows.json. Linking from either side is enough
 
 ### timeline.json
 
@@ -640,10 +655,10 @@ Key fields:
 
 ### How access works
 
-The website repository belongs to the **kteq** organization on GitHub. Every person who edits the site has their own GitHub account, and access comes from four pieces:
+The website repository belongs to the **KTEQFM** organization on GitHub. Every person who edits the site has their own GitHub account, and access comes from four pieces:
 
 1. **Organization membership** in kteq
-2. **The `web-editors` team**, which gives write access to the kteq-web55 repository
+2. **The `web-editors` team**, which gives write access to the kteq-webapp repository
 3. **A personal token** each person creates for the admin panel (Section 2), approved by leadership
 4. **An access level** (Contributor, Editor, or Leadership) that sets which admin panel sections they use
 
@@ -677,7 +692,7 @@ Levels in the admin panel are guardrails, not locks. Anyone on the `web-editors`
 ### Adding a person
 
 1. Ask for their GitHub username. If they don't have an account, they make one at [github.com/signup](https://github.com/signup).
-2. Go to [github.com/orgs/kteq/people](https://github.com/orgs/kteq/people) → **Invite member** → enter their username
+2. Go to [github.com/orgs/KTEQFM/people](https://github.com/orgs/KTEQFM/people) → **Invite member** → enter their username
 3. Role in the organization: **Member** (choose **Owner** only for Leadership)
 4. On the next screen, add them to the **web-editors** team, then send the invite
 5. Record their username and level in the access list (`content/admins.json` once the panel update ships)
@@ -688,16 +703,16 @@ Levels in the admin panel are guardrails, not locks. Anyone on the `web-editors`
 
 Every new admin panel token needs a Leadership approval before it can save anything. GitHub emails organization owners when a request arrives.
 
-1. Go to [github.com/organizations/kteq/settings/personal-access-token-requests](https://github.com/organizations/kteq/settings/personal-access-token-requests)
-   (the long way: kteq organization → **Settings** → **Personal access tokens** → **Pending requests**)
-2. Click the token name to review it. It should ask for **kteq-web55** only, with **Contents: Read and write** and **Metadata: Read-only**.
+1. Go to [github.com/organizations/KTEQFM/settings/personal-access-token-requests](https://github.com/organizations/KTEQFM/settings/personal-access-token-requests)
+   (the long way: KTEQFM organization → **Settings** → **Personal access tokens** → **Pending requests**)
+2. Click the token name to review it. It should ask for **kteq-webapp** only, with **Contents: Read and write** and **Metadata: Read-only**.
 3. Click **Approve**. If it asks for more repositories or more permissions, click **Deny** and tell the person which settings to change.
 
 To see or revoke tokens that are already approved, use **Active tokens** in the same sidebar.
 
 ### When someone leaves the station
 
-1. Go to [github.com/orgs/kteq/people](https://github.com/orgs/kteq/people)
+1. Go to [github.com/orgs/KTEQFM/people](https://github.com/orgs/KTEQFM/people)
 2. Find the person → **⋯** → **Remove from organization**
 3. Remove them from the access list
 
@@ -709,7 +724,7 @@ The person makes a new token (Section 2) and a Leadership member approves it. Ex
 
 ### Organization token settings
 
-These are set once and rarely change. Find them under kteq organization → **Settings** → **Personal access tokens**.
+These are set once and rarely change. Find them under KTEQFM organization → **Settings** → **Personal access tokens**.
 
 | Setting | Value |
 |---------|-------|
@@ -877,13 +892,16 @@ Aiir picks the cover by matching the artist and title, and sometimes picks the w
 The sign-in screen tells you which problem it found:
 
 - **"GitHub did not recognize this token"** — the token was pasted incompletely, has expired, or was deleted. Make a new one (Section 2).
-- **"This token can't see kteq/kteq-web55"** — the token was made with the wrong **Resource owner** or without the kteq-web55 repository selected. Make a new one and choose **kteq** and **kteq-web55**.
+- **"This token can't see KTEQFM/kteq-webapp"** — the token was made with the wrong **Resource owner** or without the kteq-webapp repository selected. Make a new one and choose **KTEQFM** and **kteq-webapp**.
 - **"Doesn't have write access"** — your GitHub account isn't on the `web-editors` team yet. Ask station leadership.
 
 ### Saving fails with "GitHub refused the save"
 
 - If you just made your token, it's probably still waiting for Leadership approval. You'll get an email when it's approved.
-- Otherwise the token is missing **Contents: Read and write**. Make a new one (Section 2).
+- Otherwise the token doesn't cover this site. You can still sign in and open everything, because the repository is public, but you can't save. Open the token at [github.com/settings/personal-access-tokens](https://github.com/settings/personal-access-tokens) and check three things:
+  - **Resource owner** is KTEQFM. This can't be changed, so if it's wrong, make a new token (Section 2).
+  - **Repository access** includes kteq-webapp.
+  - **Contents** is set to Read and write.
 
 ### Saving fails with "Someone else changed this file"
 
@@ -919,11 +937,11 @@ Examples: `the-deep-cut`, `alex-r`, `spring-schedule-2026`, `1971-first-broadcas
 
 ### Content file quick links
 
-- [Settings](https://github.com/kteq/kteq-web55/blob/main/content/settings.json)
-- [Campaigns](https://github.com/kteq/kteq-web55/tree/main/content/campaigns)
-- [Schedule](https://github.com/kteq/kteq-web55/blob/main/content/schedule.json)
-- [Shows](https://github.com/kteq/kteq-web55/blob/main/content/shows.json)
-- [DJs](https://github.com/kteq/kteq-web55/blob/main/content/djs.json)
-- [Timeline](https://github.com/kteq/kteq-web55/blob/main/content/timeline.json)
-- [Blog posts](https://github.com/kteq/kteq-web55/tree/main/content/posts)
-- [Images](https://github.com/kteq/kteq-web55/tree/main/public/images)
+- [Settings](https://github.com/KTEQFM/kteq-webapp/blob/main/content/settings.json)
+- [Campaigns](https://github.com/KTEQFM/kteq-webapp/tree/main/content/campaigns)
+- [Schedule](https://github.com/KTEQFM/kteq-webapp/blob/main/content/schedule.json)
+- [Shows](https://github.com/KTEQFM/kteq-webapp/blob/main/content/shows.json)
+- [DJs](https://github.com/KTEQFM/kteq-webapp/blob/main/content/djs.json)
+- [Timeline](https://github.com/KTEQFM/kteq-webapp/blob/main/content/timeline.json)
+- [Blog posts](https://github.com/KTEQFM/kteq-webapp/tree/main/content/posts)
+- [Images](https://github.com/KTEQFM/kteq-webapp/tree/main/public)

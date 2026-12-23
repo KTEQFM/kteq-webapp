@@ -6,6 +6,7 @@ import { useNowOnAir } from '@/composables/useNowOnAir'
 import ShowBackdrop from '@/components/schedule/ShowBackdrop.vue'
 import { randomShowPhoto } from '@/utils/showPhotos'
 import { formatTime } from '@/utils/formatTime'
+import { zoneNote } from '@/utils/stationTime'
 
 const content = useContentStore()
 const { currentShow } = useNowOnAir()
@@ -61,7 +62,7 @@ const recentHistory = [...content.historyArticles]
               {{ currentShow.show.tagline }}
             </p>
             <p class="mt-2 font-mono text-xs text-kteq-light">
-              {{ formatTime(currentShow.slot.startTime) }}–{{ formatTime(currentShow.slot.endTime) }}
+              {{ currentShow.endTime ? `${formatTime(currentShow.startTime)}–${formatTime(currentShow.endTime)}${zoneNote()}` : 'Around the clock' }}
               <span v-if="currentShow.slot.isAutomation" class="ml-2 rounded bg-kteq-gray px-2 py-0.5 text-[10px] uppercase tracking-wider">Automation</span>
             </p>
           </RouterLink>
