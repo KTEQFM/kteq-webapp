@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-22T22:57:55.883Z",
+  "lastUpdated": "2026-12-24T02:55:25.000Z",
   "shows": [
     {
       "slug": "solid-gold",
@@ -22,6 +22,19 @@
       "djSlugs": [],
       "image": "",
       "blockColor": "#8a8a8a",
+      "genre": "Alternative",
+      "isActive": true,
+      "isAutomation": true,
+      "socialLinks": {}
+    },
+    {
+      "slug": "future-classics",
+      "name": "Future Classics",
+      "tagline": "The future is now.",
+      "description": "KTEQ got its broadcast license back in 2014, and Future Classics picks up right around there. It's an ever-growing collection that runs from our return to the FM dial through the very recent past, and we add to it whenever we find something we can't let go of.",
+      "djSlugs": [],
+      "image": "",
+      "blockColor": "#7a0a62",
       "genre": "Alternative",
       "isActive": true,
       "isAutomation": true,

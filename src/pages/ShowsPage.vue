@@ -23,7 +23,7 @@ const photos = dealShowPhotos(content.shows.map((s, i) => ({ id: s.slug, slug: s
     </div>
 
     <div v-else class="mt-8 rounded-lg border border-kteq-gray/30 bg-kteq-dark p-8 text-center">
-      <p class="text-kteq-muted">Shows will be listed here as they're added. Check the <RouterLink to="/schedule" class="text-kteq-yellow hover:underline">schedule</RouterLink> for current programming.</p>
+      <p class="text-kteq-muted">DJ-driven shows will be listed here as they're added. Check the <RouterLink to="/schedule" class="text-kteq-yellow hover:underline">schedule</RouterLink> for current programming.</p>
     </div>
 
     <!-- Automation -->

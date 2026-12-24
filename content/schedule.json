@@ -1,27 +1,27 @@
 {
-  "lastUpdated": "2026-03-30T13:12:46.842Z",
+  "lastUpdated": "2026-12-24T02:55:25.000Z",
   "updatedBy": "Admin",
   "days": {
     "sunday": [
       {
         "id": "sun-0000",
         "startTime": "00:00",
-        "endTime": "13:00",
+        "endTime": "12:00",
         "showSlug": "solid-gold",
         "isAutomation": true,
         "notes": ""
       },
       {
-        "id": "sun-1300",
-        "startTime": "13:00",
-        "endTime": "15:00",
+        "id": "sun-1200",
+        "startTime": "12:00",
+        "endTime": "16:00",
         "showSlug": "the-digital-years",
         "isAutomation": true,
         "notes": ""
       },
       {
-        "id": "sun-1500",
-        "startTime": "15:00",
+        "id": "sun-1600",
+        "startTime": "16:00",
         "endTime": "19:00",
         "showSlug": "solid-gold",
         "isAutomation": true,
@@ -31,7 +31,7 @@
         "id": "sun-1900",
         "startTime": "19:00",
         "endTime": "21:00",
-        "showSlug": "the-digital-years",
+        "showSlug": "future-classics",
         "isAutomation": true,
         "notes": ""
       },
@@ -48,37 +48,37 @@
       {
         "id": "mon-0000",
         "startTime": "00:00",
-        "endTime": "13:00",
+        "endTime": "12:00",
         "showSlug": "solid-gold",
         "isAutomation": true,
         "notes": ""
       },
       {
-        "id": "mon-1300",
-        "startTime": "13:00",
-        "endTime": "15:00",
+        "id": "mon-1200",
+        "startTime": "12:00",
+        "endTime": "16:00",
         "showSlug": "the-digital-years",
         "isAutomation": true,
         "notes": ""
       },
       {
-        "id": "mon-1503",
-        "startTime": "15:00",
+        "id": "mon-1600",
+        "startTime": "16:00",
         "endTime": "19:00",
         "showSlug": "solid-gold",
         "isAutomation": true,
         "notes": ""
       },
       {
-        "id": "mon-1919",
+        "id": "mon-1900",
         "startTime": "19:00",
         "endTime": "21:00",
-        "showSlug": "the-digital-years",
+        "showSlug": "future-classics",
         "isAutomation": true,
         "notes": ""
       },
       {
-        "id": "mon-2109",
+        "id": "mon-2100",
         "startTime": "21:00",
         "endTime": "00:00",
         "showSlug": "solid-gold",
@@ -90,22 +90,22 @@
       {
         "id": "tue-0000",
         "startTime": "00:00",
-        "endTime": "13:00",
+        "endTime": "12:00",
         "showSlug": "solid-gold",
         "isAutomation": true,
         "notes": ""
       },
       {
-        "id": "tue-1300",
-        "startTime": "13:00",
-        "endTime": "15:00",
+        "id": "tue-1200",
+        "startTime": "12:00",
+        "endTime": "16:00",
         "showSlug": "the-digital-years",
         "isAutomation": true,
         "notes": ""
       },
       {
-        "id": "tue-1500",
-        "startTime": "15:00",
+        "id": "tue-1600",
+        "startTime": "16:00",
         "endTime": "19:00",
         "showSlug": "solid-gold",
         "isAutomation": true,
@@ -115,7 +115,7 @@
         "id": "tue-1900",
         "startTime": "19:00",
         "endTime": "21:00",
-        "showSlug": "the-digital-years",
+        "showSlug": "future-classics",
         "isAutomation": true,
         "notes": ""
       },
@@ -132,22 +132,22 @@
       {
         "id": "wed-0000",
         "startTime": "00:00",
-        "endTime": "13:00",
+        "endTime": "12:00",
         "showSlug": "solid-gold",
         "isAutomation": true,
         "notes": ""
       },
       {
-        "id": "wed-1300",
-        "startTime": "13:00",
-        "endTime": "15:00",
+        "id": "wed-1200",
+        "startTime": "12:00",
+        "endTime": "16:00",
         "showSlug": "the-digital-years",
         "isAutomation": true,
         "notes": ""
       },
       {
-        "id": "wed-1500",
-        "startTime": "15:00",
+        "id": "wed-1600",
+        "startTime": "16:00",
         "endTime": "19:00",
         "showSlug": "solid-gold",
         "isAutomation": true,
@@ -157,7 +157,7 @@
         "id": "wed-1900",
         "startTime": "19:00",
         "endTime": "21:00",
-        "showSlug": "the-digital-years",
+        "showSlug": "future-classics",
         "isAutomation": true,
         "notes": ""
       },
@@ -174,22 +174,22 @@
       {
         "id": "thu-0000",
         "startTime": "00:00",
-        "endTime": "13:00",
+        "endTime": "12:00",
         "showSlug": "solid-gold",
         "isAutomation": true,
         "notes": ""
       },
       {
-        "id": "thu-1300",
-        "startTime": "13:00",
-        "endTime": "15:00",
+        "id": "thu-1200",
+        "startTime": "12:00",
+        "endTime": "16:00",
         "showSlug": "the-digital-years",
         "isAutomation": true,
         "notes": ""
       },
       {
-        "id": "thu-1500",
-        "startTime": "15:00",
+        "id": "thu-1600",
+        "startTime": "16:00",
         "endTime": "19:00",
         "showSlug": "solid-gold",
         "isAutomation": true,
@@ -199,7 +199,7 @@
         "id": "thu-1900",
         "startTime": "19:00",
         "endTime": "21:00",
-        "showSlug": "the-digital-years",
+        "showSlug": "future-classics",
         "isAutomation": true,
         "notes": ""
       },
@@ -216,22 +216,22 @@
       {
         "id": "fri-0000",
         "startTime": "00:00",
-        "endTime": "13:00",
+        "endTime": "12:00",
         "showSlug": "solid-gold",
         "isAutomation": true,
         "notes": ""
       },
       {
-        "id": "fri-1300",
-        "startTime": "13:00",
-        "endTime": "15:00",
+        "id": "fri-1200",
+        "startTime": "12:00",
+        "endTime": "16:00",
         "showSlug": "the-digital-years",
         "isAutomation": true,
         "notes": ""
       },
       {
-        "id": "fri-1500",
-        "startTime": "15:00",
+        "id": "fri-1600",
+        "startTime": "16:00",
         "endTime": "19:00",
         "showSlug": "solid-gold",
         "isAutomation": true,
@@ -241,7 +241,7 @@
         "id": "fri-1900",
         "startTime": "19:00",
         "endTime": "21:00",
-        "showSlug": "the-digital-years",
+        "showSlug": "future-classics",
         "isAutomation": true,
         "notes": ""
       },
@@ -258,22 +258,22 @@
       {
         "id": "sat-0000",
         "startTime": "00:00",
-        "endTime": "13:00",
+        "endTime": "12:00",
         "showSlug": "solid-gold",
         "isAutomation": true,
         "notes": ""
       },
       {
-        "id": "sat-1300",
-        "startTime": "13:00",
-        "endTime": "15:00",
+        "id": "sat-1200",
+        "startTime": "12:00",
+        "endTime": "16:00",
         "showSlug": "the-digital-years",
         "isAutomation": true,
         "notes": ""
       },
       {
-        "id": "sat-1500",
-        "startTime": "15:00",
+        "id": "sat-1600",
+        "startTime": "16:00",
         "endTime": "19:00",
         "showSlug": "solid-gold",
         "isAutomation": true,
@@ -283,7 +283,7 @@
         "id": "sat-1900",
         "startTime": "19:00",
         "endTime": "21:00",
-        "showSlug": "the-digital-years",
+        "showSlug": "future-classics",
         "isAutomation": true,
         "notes": ""
       },

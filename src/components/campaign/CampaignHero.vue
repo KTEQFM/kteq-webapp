@@ -14,7 +14,14 @@ const player = usePlayerStore()
       :src="heroConfig.heroImage"
       alt=""
       aria-hidden="true"
-      class="absolute inset-0 h-full w-full object-cover opacity-20"
+      class="absolute inset-0 h-full w-full object-cover opacity-90"
+    />
+    <!-- Dark in the middle, where the text sits, so the photo keeps its color
+         toward the edges. On phones the text fills the width, so the color
+         comes back at the top and bottom instead. -->
+    <div
+      v-if="heroConfig.heroImage"
+      class="absolute inset-0 bg-[radial-gradient(ellipse_40rem_15rem_at_center,rgb(10_10_10/0.84)_45%,rgb(10_10_10/0.5)_75%,rgb(10_10_10/0.05))] sm:bg-[radial-gradient(ellipse_44rem_24rem_at_center,rgb(10_10_10/0.84)_30%,rgb(10_10_10/0.55)_65%,rgb(10_10_10/0.05))]"
     />
     <!-- Background texture / gradient -->
     <div class="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,oklch(0.92_0.18_100_/_0.06),transparent)]" />
