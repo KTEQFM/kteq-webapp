@@ -10,6 +10,14 @@ const RETRY_WAITS_MS = [2_000, 5_000, 10_000, 20_000, 30_000]
 // Silence for this long while connected counts as a drop.
 const STALL_MS = 20_000
 
+// Two streams are saved in settings.json, and `streamSource` picks one. It's
+// switched by hand in Admin → Settings. A silent stream still looks connected
+// from here, so the player can't tell on its own when to switch.
+function streamAddress(): string | undefined {
+  const s = useContentStore().settings as any
+  return s.streamSource === 'backup' && s.backupStreamUrl ? s.backupStreamUrl : s.streamUrl
+}
+
 export const usePlayerStore = defineStore('player', () => {
   const audio = new Audio()
   audio.preload = 'none'
@@ -52,7 +60,7 @@ export const usePlayerStore = defineStore('player', () => {
   }
 
   async function connect() {
-    const url = (useContentStore().settings as any).streamUrl as string | undefined
+    const url = streamAddress()
     if (!url) { fail('No stream address is set'); return }
 
     clearTimers()

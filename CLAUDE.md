@@ -24,12 +24,13 @@ All content lives in `content/*.json`. The Vue admin panel at `/#/admin` reads a
 The player lives in `App.vue` outside `<RouterView>` so the audio stream survives navigation. The `Audio` element is a singleton managed by the `player` Pinia store — never re-instantiated.
 
 ### Stream and now playing
-Everything the player needs comes from Aiir, which the station already pays for. KTEQ runs no server, Worker, or proxy for the website.
+Everything the player needs comes from Aiir, which the station already pays for. The one exception is the backup stream, described below.
 
 - **Audio:** `streamUrl` in `content/settings.json`, `https://stream.aiir.com/0gmznstk33kuv` (Aiir Streaming). PlayoutONE's Audio Engine sends audio to Aiir from Bus O on the server machine and Bus P on the studio machine, so switching playout machines doesn't change this address. Always store this short address; it redirects to a longer one that stops working after about a minute.
+- **Backup audio:** `backupStreamUrl` is the Cloudflare Worker in `worker/`, which passes along the station's own Icecast server over https. `streamSource` (`"aiir"` or `"backup"`) picks the stream, by hand, in Admin → Settings.
 - **Now playing:** `src/stores/nowPlaying.ts` opens a live connection to `wss://metadata.aiir.net/now-playing` and subscribes to `aiirStationId` (KTEQ is `6985`). Each message has the current song, its cover art, an Apple Music link, and the last five songs. PlayoutONE Monitor's "Aiir CMS" output is what feeds it.
 
-`src/stores/player.ts` owns the audio only. If the stream drops, it retries the same address for about a minute, then shows an error. It never switches to a different stream.
+`src/stores/player.ts` owns the audio only. If the stream drops, it retries the same address for about a minute, then shows an error. It never switches streams by itself, and it can't detect a stream that's connected but silent.
 
 There is no Listen page. `/#/listen` opens the home page with the now-playing drawer up, so it still works as a link to share and as the default campaign button link.
 

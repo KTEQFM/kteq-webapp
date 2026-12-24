@@ -236,11 +236,23 @@ Settings are managed by the programming director or station advisor. Most studen
 
 | Setting | What it does |
 |---------|-------------|
-| **Stream address** | Where the player connects. Don't change it unless the stream moves |
+| **Active stream** | Which stream the website plays: Aiir (normal) or the backup on the station server |
+| **Aiir and backup stream addresses** | Where each stream lives. Don't change them unless a stream moves |
 | **Aiir station number** | Tells the site whose song titles and cover art to show. KTEQ is 6985 |
 | **Banner Text** | Shows an announcement across the top of every page. Empty = hidden |
 | **Donate URL** | Where the Donate button links (CARA page) |
 | **Social Links** | Facebook, Instagram, TuneIn URLs |
+
+#### Switching to the backup stream
+
+Use this when Aiir is down, or when it looks fine but there's no sound. Song titles and cover art come to the site separately from the audio, so seeing them doesn't mean the stream is working.
+
+1. Go to **Admin → Settings → Stream**.
+2. Press play on the backup stream's test player and make sure you hear music. If it's silent too, the problem is at the station: check Audio Engine on the playout machine.
+3. Select **Backup (station server)** and save. The site updates in about a minute.
+4. When Aiir is working again, test it the same way, then switch back.
+
+This changes the website only. TuneIn, smart speakers, and Aiir's own player aren't affected.
 
 #### Switching playout machines
 
@@ -515,7 +527,9 @@ Each day contains an array of time slots:
 ```json
 {
   "activeCampaign": "rediscover-2026",
+  "streamSource": "aiir",
   "streamUrl": "https://stream.aiir.com/0gmznstk33kuv",
+  "backupStreamUrl": "https://kteq-proxy.kteq.workers.dev",
   "aiirStationId": "6985",
   "stationName": "KTEQ-FM 91.3",
   "bannerText": "",
@@ -534,6 +548,8 @@ Each day contains an array of time slots:
 }
 ```
 
+- `streamSource`: `"aiir"` (normal) or `"backup"`
+- `backupStreamUrl`: the Cloudflare address for the station's Icecast server. Must start with `https://`
 - `streamUrl`: the station's Aiir Streaming address. Must start with `https://`. Never paste the longer address it redirects to; it stops working after about a minute
 - `aiirStationId`: KTEQ's station number in Aiir, `6985`. Song titles and cover art come from it. Empty string = no song info
 - `activeCampaign`: slug of the active campaign file in `content/campaigns/`. Changing this switches everything the campaign controls (phase, hero, countdown)
@@ -876,6 +892,7 @@ Two `\n\n` = paragraph break. One `\n` = line break.
 - Open `https://stream.aiir.com/0gmznstk33kuv` in a new browser tab
 - **It doesn't play:** check that Audio Engine is running and streaming on the playout machine (Bus O on the server machine, Bus P on the studio machine). If it is, contact Aiir support
 - **It plays in the tab but not on the site:** check that the same address is in **Admin → Settings → Stream**
+- **To get the site playing again while you fix it:** see "Switching to the backup stream"
 
 ### Song titles are missing, but the audio plays
 

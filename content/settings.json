@@ -14,7 +14,9 @@
     "history": false,
     "blog": true
   },
+  "streamSource": "backup",
   "streamUrl": "https://stream.aiir.com/0gmznstk33kuv",
+  "backupStreamUrl": "https://kteq-proxy.kteq.workers.dev",
   "aiirStationId": "6985",
   "stationName": "KTEQ-FM 91.3",
   "stationTagline": "Rapid City Alternative Radio",

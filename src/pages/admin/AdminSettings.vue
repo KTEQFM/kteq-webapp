@@ -15,7 +15,9 @@ const sha = ref('')
 const rawContent = ref<any>(null)
 
 const form = reactive({
+  streamSource: 'aiir' as 'aiir' | 'backup',
   streamUrl: '',
+  backupStreamUrl: '',
   aiirStationId: '',
   stationName: '',
   stationTagline: '',
@@ -39,7 +41,9 @@ onMounted(async () => {
     sha.value = fileSha
     rawContent.value = content
     Object.assign(form, {
+      streamSource: content.streamSource === 'backup' ? 'backup' : 'aiir',
       streamUrl: content.streamUrl ?? '',
+      backupStreamUrl: content.backupStreamUrl ?? '',
       aiirStationId: content.aiirStationId ?? '',
       stationName: content.stationName,
       stationTagline: content.stationTagline,
@@ -64,7 +68,9 @@ async function handleSave() {
     // Preserve all fields (including those owned by other editors)
     ...rawContent.value,
     // Override with this editor's fields
+    streamSource: form.streamSource,
     streamUrl: form.streamUrl.trim(),
+    backupStreamUrl: form.backupStreamUrl.trim(),
     aiirStationId: form.aiirStationId.trim(),
     stationName: form.stationName,
     stationTagline: form.stationTagline,
@@ -247,10 +253,48 @@ async function handleSave() {
           <h2 class="mb-5 font-display text-base font-semibold text-kteq-white">Stream</h2>
           <div class="space-y-4">
 
+            <fieldset>
+              <legend class="mb-1.5 block font-display text-sm font-medium text-kteq-light">Active stream</legend>
+              <div class="grid gap-2 sm:grid-cols-2">
+                <label
+                  class="flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors"
+                  :class="form.streamSource === 'aiir' ? 'border-kteq-yellow/50 bg-kteq-void' : 'border-kteq-gray/30 hover:border-kteq-yellow/30'"
+                >
+                  <input type="radio" name="stream-source" value="aiir" v-model="form.streamSource" class="mt-1 accent-kteq-yellow" />
+                  <span>
+                    <span class="block font-display text-sm text-kteq-white">Aiir Streaming</span>
+                    <span class="block text-xs text-kteq-muted">Normal setting</span>
+                  </span>
+                </label>
+                <label
+                  class="flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors"
+                  :class="form.streamSource === 'backup' ? 'border-kteq-red/50 bg-kteq-void' : 'border-kteq-gray/30 hover:border-kteq-yellow/30'"
+                >
+                  <input type="radio" name="stream-source" value="backup" v-model="form.streamSource" class="mt-1 accent-kteq-yellow" />
+                  <span>
+                    <span class="block font-display text-sm text-kteq-white">Backup (station server)</span>
+                    <span class="block text-xs text-kteq-muted">For when Aiir is down or silent</span>
+                  </span>
+                </label>
+              </div>
+              <p class="mt-1.5 text-xs text-kteq-muted">
+                Play the stream below first and make sure you hear it. After you save, the site takes about a minute to update,
+                and anyone already listening stays on the old stream until they press play again. Switch back once Aiir is working.
+              </p>
+            </fieldset>
+
             <div>
-              <label for="stream-url" class="mb-1.5 block font-display text-sm font-medium text-kteq-light">Stream address</label>
+              <label for="stream-url" class="mb-1.5 block font-display text-sm font-medium text-kteq-light">Aiir stream address</label>
               <input id="stream-url" type="url" v-model="form.streamUrl" class="w-full rounded-md border border-kteq-gray/50 bg-kteq-void px-3 py-2 font-mono text-sm text-kteq-white focus:border-kteq-yellow/50 focus:outline-none focus:ring-1 focus:ring-kteq-yellow/50 transition-colors" />
-              <p class="mt-1.5 text-xs text-kteq-muted">Where the player connects. Normally the station's Aiir Streaming address, https://stream.aiir.com/0gmznstk33kuv. It must start with https://. Don't use the longer address it redirects to; that one stops working after about a minute.</p>
+              <p class="mt-1.5 text-xs text-kteq-muted">Normally https://stream.aiir.com/0gmznstk33kuv. It must start with https://. Don't use the longer address it redirects to; that one stops working after about a minute.</p>
+              <audio v-if="form.streamUrl" :src="form.streamUrl" controls preload="none" aria-label="Test the Aiir stream" class="mt-2 h-10 w-full" />
+            </div>
+
+            <div>
+              <label for="backup-stream-url" class="mb-1.5 block font-display text-sm font-medium text-kteq-light">Backup stream address</label>
+              <input id="backup-stream-url" type="url" v-model="form.backupStreamUrl" class="w-full rounded-md border border-kteq-gray/50 bg-kteq-void px-3 py-2 font-mono text-sm text-kteq-white focus:border-kteq-yellow/50 focus:outline-none focus:ring-1 focus:ring-kteq-yellow/50 transition-colors" />
+              <p class="mt-1.5 text-xs text-kteq-muted">The Cloudflare address for the station's own Icecast server. It must start with https://; browsers block plain http:// streams on kteq.org.</p>
+              <audio v-if="form.backupStreamUrl" :src="form.backupStreamUrl" controls preload="none" aria-label="Test the backup stream" class="mt-2 h-10 w-full" />
             </div>
 
             <div>
