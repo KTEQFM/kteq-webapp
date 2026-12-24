@@ -32,5 +32,7 @@
   "yearbookDefaultImage": "",
   "bannerText": "55th Anniversary T-Shirts Now Available!",
   "bannerUrl": "https://bonfire.com/kteq-55/",
-  "bannerDismissible": true
+  "bannerDismissible": true,
+  "streamSource": "backup",
+  "backupStreamUrl": ""
 }
