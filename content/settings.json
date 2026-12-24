@@ -16,7 +16,7 @@
   },
   "streamSource": "backup",
   "streamUrl": "https://stream.aiir.com/0gmznstk33kuv",
-  "backupStreamUrl": "https://kteq-proxy.kteq.workers.dev",
+  "backupStreamUrl": "",
   "aiirStationId": "6985",
   "stationName": "KTEQ-FM 91.3",
   "stationTagline": "Rapid City Alternative Radio",
@@ -32,7 +32,5 @@
   "yearbookDefaultImage": "",
   "bannerText": "55th Anniversary T-Shirts Now Available!",
   "bannerUrl": "https://bonfire.com/kteq-55/",
-  "bannerDismissible": true,
-  "streamSource": "backup",
-  "backupStreamUrl": ""
+  "bannerDismissible": true
 }
