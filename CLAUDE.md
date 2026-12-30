@@ -30,7 +30,7 @@ Everything the player needs comes from Aiir, which the station already pays for.
 - **Backup audio:** `backupStreamUrl` is the Cloudflare Worker in `worker/`, which passes along the station's own Icecast server over https. `streamSource` (`"aiir"` or `"backup"`) picks the stream, by hand, in Admin → Settings.
 - **Now playing:** `src/stores/nowPlaying.ts` opens a live connection to `wss://metadata.aiir.net/now-playing` and subscribes to `aiirStationId` (KTEQ is `6985`). Each message has the current song, its cover art, an Apple Music link, and the last five songs. PlayoutONE Monitor's "Aiir CMS" output is what feeds it.
 
-`src/stores/player.ts` owns the audio only. If the stream drops, it retries the same address for about a minute, then shows an error. It never switches streams by itself, and it can't detect a stream that's connected but silent.
+`src/stores/player.ts` owns the audio only. If the stream drops, it retries the same address for about a minute, then shows an error. It never switches streams by itself, and it can't detect a stream that's connected but silent. `src/components/admin/StreamTest.vue` can, for the backup stream only: the Worker sends CORS headers and Aiir doesn't.
 
 There is no Listen page. `/#/listen` opens the home page with the now-playing drawer up, so it still works as a link to share and as the default campaign button link.
 
@@ -206,3 +206,5 @@ pnpm build      # production build to dist/
 ```
 
 Admin panel testing requires a GitHub PAT with Contents read/write access to the `KTEQFM/kteq-webapp` repo, authorized for KTEQFM SSO. Enter it at `/#/admin/login`.
+
+**The admin panel writes to `main` on GitHub and never touches local files, so saving is blocked in a local preview** (`IS_LOCAL` in `src/composables/useGitHub.ts`). Any new function that writes to GitHub must call `blockLocalSave()` first. The forms still load live content from GitHub, not the local files. The same care applies when using the live panel alongside a local copy: pull before editing, don't edit the same content file in both places, and when adding a field to `settings.json`, ship the code before anyone saves that field in the panel. After any merge that touches `content/*.json`, check for duplicate keys and blank values; Git can merge these cleanly and still be wrong. The full rules are in `ADMIN-MANUAL.md` under "Working on a copy of the site on your computer".

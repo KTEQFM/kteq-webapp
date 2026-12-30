@@ -248,9 +248,11 @@ Settings are managed by the programming director or station advisor. Most studen
 Use this when Aiir is down, or when it looks fine but there's no sound. Song titles and cover art come to the site separately from the audio, so seeing them doesn't mean the stream is working.
 
 1. Go to **Admin → Settings → Stream**.
-2. Press play on the backup stream's test player and make sure you hear music. If it's silent too, the problem is at the station: check Audio Engine on the playout machine.
+2. Next to the backup stream, click **Test stream**. You should hear music and see **Sound detected**. If it says the stream is silent, the problem is at the station: check Audio Engine on the playout machine.
 3. Select **Backup (station server)** and save. The site updates in about a minute.
-4. When Aiir is working again, test it the same way, then switch back.
+4. When Aiir is working again, click its **Test stream** button and listen for actual music, then switch back. Aiir doesn't let the panel measure its sound, so there's no level bar for it. Don't go by Aiir's own meters or the song titles; both can look normal while the stream is silent.
+
+The panel won't save if either stream address is blank, doesn't start with `https://`, or matches the other one.
 
 This changes the website only. TuneIn, smart speakers, and Aiir's own player aren't affected.
 
@@ -306,6 +308,27 @@ These sections are for students with direct access to the GitHub repository. If 
 5. Scroll down, type a brief description of what you changed, and click **Commit changes**
 
 The site rebuilds automatically. Your changes are live in about 60 seconds.
+
+### Working on a copy of the site on your computer
+
+Some people keep a copy of the site on their own computer to change its code or preview it with `npm run dev`. The admin panel and that copy don't talk to each other, and that causes trouble if you mix them.
+
+**The admin panel changes the live site, never the files in your copy.** For that reason, saving is turned off when you open the panel from a preview on your own computer. A yellow bar across the top tells you when you're in one. You can still look around and test the streams there. To save a change, go to `kteq.org/#/admin`.
+
+**The rules**
+
+1. **Pull before you edit.** In GitHub Desktop, click **Fetch origin**, then **Pull origin** if it appears.
+2. **Change a file in one place at a time.** If you're editing `settings.json` in your copy, stay out of the panel until you've pushed.
+3. **After saving in the panel, pull** before you touch your copy again.
+4. **When code adds a new setting, push the code first.** Wait for the live site to update, reload the panel, and only then change the setting there. An older version of the panel doesn't know about the new setting and can save it blank.
+5. **Reload any admin page that's been open a while** before saving from it.
+
+**If GitHub refuses your push,** someone saved in the panel after your last pull. Pull, then open the file that was changed in both places and read it before you push. Git can combine two versions without any warning and still get it wrong. In `content/settings.json`, look for:
+
+- The same setting listed twice. The last one wins. Delete the wrong one.
+- An address or value that should be filled in but is blank.
+
+This happened on December 24, 2026, before saving was turned off in local previews. The backup stream switch was used in the panel before its code was live. The merge left a blank backup address, and the site kept playing the silent stream even though the panel said **Backup**.
 
 ### Where content lives
 

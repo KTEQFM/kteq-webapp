@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed} from 'vue'
+import { ref, reactive, onMounted, computed, watch, nextTick } from 'vue'
 import { useGitHub } from '@/composables/useGitHub'
 import { useContentStore } from '@/stores/content'
+import StreamTest from '@/components/admin/StreamTest.vue'
 
 const { saving, error, lastSaved, save, getContent } = useGitHub()
 const _contentStore = useContentStore()
@@ -40,6 +41,7 @@ onMounted(async () => {
     const { content, sha: fileSha } = await getContent('content/settings.json')
     sha.value = fileSha
     rawContent.value = content
+    savedSource.value = content.streamSource === 'backup' ? 'backup' : 'aiir'
     Object.assign(form, {
       streamSource: content.streamSource === 'backup' ? 'backup' : 'aiir',
       streamUrl: content.streamUrl ?? '',
@@ -63,7 +65,60 @@ onMounted(async () => {
   }
 })
 
+// ── Stream checks ─────────────────────────────────────────────────────────────
+// A bad stream address takes the whole player down, so nothing is saved until
+// both addresses look right. The unused one is checked too: the day you need to
+// switch is a bad day to find out it's blank.
+const STREAM_NAMES = { aiir: 'Aiir Streaming', backup: 'Backup (station server)' }
+const formError   = ref<string | null>(null)
+const savedSource = ref<'aiir' | 'backup' | null>(null)
+const testResults = reactive<Record<'aiir' | 'backup', string>>({ aiir: '', backup: '' })
+
+const shownError = computed(() => formError.value || error.value)
+
+const switchNote = computed(() => {
+  const to = form.streamSource
+  if (!savedSource.value || to === savedSource.value) return ''
+  const result = testResults[to]
+  const advice = result === 'silent' || result === 'failed' ? "Its last test didn't find any sound."
+    : result ? '' : 'Test it below first.'
+  return `Saving will move the website to ${STREAM_NAMES[to]}. ${advice}`.trim()
+})
+
+function addressProblem(name: string, address: string): string | null {
+  const value = address.trim()
+  if (!value) return `${name} is empty. Fill it in before saving.`
+  let url: URL
+  try { url = new URL(value) } catch { return `${name} isn't a complete web address. It should start with https://.` }
+  if (url.protocol !== 'https:') return `${name} must start with https://. Browsers block other addresses on kteq.org.`
+  if (url.hostname === 'stream.aiir.com' && url.search) return `${name} is the longer address, which stops working after about a minute. Use the short one, with nothing after the station code.`
+  return null
+}
+
+function streamProblem(): { field: string; message: string } | null {
+  const main = addressProblem('The Aiir stream address', form.streamUrl)
+  if (main) return { field: 'stream-url', message: main }
+  const backup = addressProblem('The backup stream address', form.backupStreamUrl)
+  if (backup) return { field: 'backup-stream-url', message: backup }
+  if (form.streamUrl.trim() === form.backupStreamUrl.trim()) {
+    return { field: 'backup-stream-url', message: 'Both stream addresses are the same, so switching would do nothing.' }
+  }
+  return null
+}
+
+watch(() => [form.streamUrl, form.backupStreamUrl], () => { formError.value = null })
+watch(() => form.streamUrl, () => { testResults.aiir = '' })
+watch(() => form.backupStreamUrl, () => { testResults.backup = '' })
+
 async function handleSave() {
+  if (loading.value || loadError.value || !rawContent.value) return
+  const problem = streamProblem()
+  formError.value = problem?.message ?? null
+  if (problem) {
+    await nextTick()
+    document.getElementById(problem.field)?.focus()
+    return
+  }
   const newSha = await save('content/settings.json', {
     // Preserve all fields (including those owned by other editors)
     ...rawContent.value,
@@ -83,7 +138,10 @@ async function handleSave() {
     bannerUrl: form.bannerUrl,
     bannerDismissible: form.bannerDismissible
   }, sha.value, 'Update site settings')
-  if (newSha) sha.value = newSha
+  if (newSha) {
+    sha.value = newSha
+    savedSource.value = form.streamSource
+  }
 }
 
 </script>
@@ -120,13 +178,13 @@ async function handleSave() {
 
         <!-- Save button + status -->
         <div class="flex items-center gap-3">
-          <span v-if="lastSaved && !error" class="text-xs text-kteq-green">
+          <span v-if="lastSaved && !shownError" class="text-xs text-kteq-green">
             Saved {{ lastSaved.toLocaleTimeString() }}
           </span>
-          <span v-if="error" class="max-w-sm text-xs leading-snug text-kteq-red" role="alert">{{ error }}</span>
+          <span v-if="shownError" class="max-w-sm text-xs leading-snug text-kteq-red" role="alert">{{ shownError }}</span>
           <button
             @click="handleSave"
-            :disabled="saving || loading"
+            :disabled="saving || loading || !!loadError"
             class="inline-flex items-center gap-2 rounded-md bg-kteq-yellow px-4 py-2 font-display text-sm font-semibold text-kteq-black transition-all hover:bg-kteq-yellow-bright disabled:cursor-not-allowed disabled:opacity-50"
           >
             <svg v-if="saving" class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -142,7 +200,7 @@ async function handleSave() {
       <div v-if="loading" class="mt-8 text-center text-sm text-kteq-muted">Loading settings…</div>
       <div v-else-if="loadError" class="mt-8 rounded-lg border border-kteq-red/30 bg-kteq-dark p-6 text-sm text-kteq-red">{{ loadError }}</div>
 
-      <form v-else @submit.prevent="handleSave" class="mt-8 space-y-6">
+      <form v-else novalidate @submit.prevent="handleSave" class="mt-8 space-y-6">
 
         <!-- Announcement Banner -->
         <section class="rounded-lg border border-kteq-gray/30 bg-kteq-dark p-6">
@@ -278,23 +336,24 @@ async function handleSave() {
                 </label>
               </div>
               <p class="mt-1.5 text-xs text-kteq-muted">
-                Play the stream below first and make sure you hear it. After you save, the site takes about a minute to update,
+                Test a stream below before you switch to it. After you save, the site takes about a minute to update,
                 and anyone already listening stays on the old stream until they press play again. Switch back once Aiir is working.
               </p>
+              <p v-if="switchNote" class="mt-2 text-sm text-kteq-yellow" role="status">{{ switchNote }}</p>
             </fieldset>
 
             <div>
               <label for="stream-url" class="mb-1.5 block font-display text-sm font-medium text-kteq-light">Aiir stream address</label>
               <input id="stream-url" type="url" v-model="form.streamUrl" class="w-full rounded-md border border-kteq-gray/50 bg-kteq-void px-3 py-2 font-mono text-sm text-kteq-white focus:border-kteq-yellow/50 focus:outline-none focus:ring-1 focus:ring-kteq-yellow/50 transition-colors" />
               <p class="mt-1.5 text-xs text-kteq-muted">Normally https://stream.aiir.com/0gmznstk33kuv. It must start with https://. Don't use the longer address it redirects to; that one stops working after about a minute.</p>
-              <audio v-if="form.streamUrl" :src="form.streamUrl" controls preload="none" aria-label="Test the Aiir stream" class="mt-2 h-10 w-full" />
+              <StreamTest :url="form.streamUrl" name="Aiir stream" @result="testResults.aiir = $event" />
             </div>
 
             <div>
               <label for="backup-stream-url" class="mb-1.5 block font-display text-sm font-medium text-kteq-light">Backup stream address</label>
               <input id="backup-stream-url" type="url" v-model="form.backupStreamUrl" class="w-full rounded-md border border-kteq-gray/50 bg-kteq-void px-3 py-2 font-mono text-sm text-kteq-white focus:border-kteq-yellow/50 focus:outline-none focus:ring-1 focus:ring-kteq-yellow/50 transition-colors" />
               <p class="mt-1.5 text-xs text-kteq-muted">The Cloudflare address for the station's own Icecast server. It must start with https://; browsers block plain http:// streams on kteq.org.</p>
-              <audio v-if="form.backupStreamUrl" :src="form.backupStreamUrl" controls preload="none" aria-label="Test the backup stream" class="mt-2 h-10 w-full" />
+              <StreamTest :url="form.backupStreamUrl" name="backup stream" metered @result="testResults.backup = $event" />
             </div>
 
             <div>
@@ -346,11 +405,11 @@ async function handleSave() {
 
         <!-- Bottom save -->
         <div class="flex items-center justify-end gap-3 pb-8">
-          <span v-if="error" class="text-xs text-kteq-red">{{ error }}</span>
-          <span v-if="lastSaved && !error" class="text-xs text-kteq-green">Saved {{ lastSaved.toLocaleTimeString() }}</span>
+          <span v-if="shownError" class="max-w-sm text-xs leading-snug text-kteq-red">{{ shownError }}</span>
+          <span v-if="lastSaved && !shownError" class="text-xs text-kteq-green">Saved {{ lastSaved.toLocaleTimeString() }}</span>
           <button
             type="submit"
-            :disabled="saving || loading"
+            :disabled="saving || loading || !!loadError"
             class="inline-flex items-center gap-2 rounded-md bg-kteq-yellow px-4 py-2 font-display text-sm font-semibold text-kteq-black transition-all hover:bg-kteq-yellow-bright disabled:cursor-not-allowed disabled:opacity-50"
           >
             <svg v-if="saving" class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">

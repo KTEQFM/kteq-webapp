@@ -7,6 +7,17 @@ export const OWNER = 'KTEQFM'
 export const REPO = 'kteq-webapp'
 const BRANCH = 'main'
 
+// Saving is turned off in a local preview. The panel only ever writes to the
+// live repo, so a save from a developer's computer would change the real site
+// and leave their own copy behind. That's how the stream settings broke on
+// December 24, 2026. Everything that writes goes through blockLocalSave().
+export const IS_LOCAL = import.meta.env.DEV
+  || /^(localhost$|127\.|10\.|192\.168\.|\[::1\]$)|\.local$/.test(location.hostname)
+
+function blockLocalSave() {
+  if (IS_LOCAL) throw new Error("Not saved. Saving is off in a local preview. Make this change at kteq.org/#/admin.")
+}
+
 interface GitHubFile {
   content: any
   sha: string
@@ -114,6 +125,7 @@ export async function putContent(
   sha: string,
   message: string
 ): Promise<string> {
+  blockLocalSave()
   const res = await fetch(
     `https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`,
     {
@@ -143,6 +155,7 @@ export async function createContent(
   content: any,
   message: string
 ): Promise<string> {
+  blockLocalSave()
   const res = await fetch(
     `https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`,
     {
@@ -171,6 +184,7 @@ export async function deleteContent(
   sha: string,
   message: string
 ): Promise<void> {
+  blockLocalSave()
   const res = await fetch(
     `https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`,
     {
